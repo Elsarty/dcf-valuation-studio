@@ -21,7 +21,7 @@ Built with React, TypeScript, Vite, Tailwind CSS, Recharts, and ExcelJS in a dar
   - **Mature FMCG / Manufacturing (`NDCG`)**: Cash-generative consumer staples manufacturer with physical inventory cycles, steady plant CapEx, and scheduled debt paydown.
   - **Custom Model (`CUST`)**: Editable institutional baseline with expandable company profile, working capital (DSO/DIO/DPO), and CAPM parameters.
 - **Currency-Consistent Multi-Currency Engine (`USD` & `EGP`)**
-  - Enforces **International Fisher & Damodaran Currency Consistency**: nominal `USD` cash flows are discounted with US nominal CAPM rates (`4.25%` Rf, `8.0%–10.5%` WACC, `2.5%–3.5%` TGR), while nominal `EGP` cash flows automatically transition to Egyptian nominal macro benchmarks (`15.50%` 10Y EGP Rf, `18.0%–18.25%` EGP Pre-Tax Cost of Debt, `22.5%` Egyptian corporate tax rate, `18.9%–22.1%` nominal EGP WACC, `10.0%–11.0%` nominal EGP TGR, and inflation-adjusted nominal revenue growth) at `50.00 EGP/USD` plus a live **FX Sensitivity Multiplier (`0.70x–1.40x`)**.
+  - Enforces **International Fisher & Damodaran Currency Consistency**: nominal `USD` cash flows are discounted with US nominal CAPM rates (`4.25%` Rf, `8.0%–10.5%` WACC, `2.5%–3.5%` TGR), while nominal `EGP` cash flows automatically transition to **December 22, 2026 Egyptian market benchmarks** (`53.85 EGP/USD` CBE spot average, `24.00%` Rf matching Egypt 10Y EGP bond yield of `24.09%`, `5.50%` mature-market ERP to avoid double-counting sovereign default spread already embedded in the local bond yield, `23.50%–24.50%` Pre-Tax Kd reflecting CBE `21.00%` overnight lending + `250–350 bps`, `24.50%` Revolver rate, `22.5%` Egyptian statutory corporate tax rate, `26.06%–29.69%` nominal EGP WACC, and `8.50%` Base / `9.50%` Bull / `7.00%` Bear TGR anchored to CBE's `7% ± 2%` medium-term inflation target) plus a live **FX Sensitivity Multiplier (`0.70x–1.40x`)**.
 - **Dual-Method DCF Valuation & 5×5 Sensitivity Heatmaps**
   - CAPM Cost of Equity (`Ke = Rf + β × ERP`) and after-tax Cost of Debt WACC build (with optional manual WACC override).
   - 5-year Unlevered Free Cash Flow (`UFCF = NOPAT + D&A − CapEx − ΔNWC`) discounted via end-of-year convention matching Excel `NPV()`.
@@ -39,7 +39,7 @@ Built with React, TypeScript, Vite, Tailwind CSS, Recharts, and ExcelJS in a dar
 Ready-to-open institutional Excel models are committed directly in [`samples/`](./samples/):
 
 - **[`samples/SaaS_FinTech_DCF_Model_USD.xlsx`](./samples/SaaS_FinTech_DCF_Model_USD.xlsx)** — *ApexFlow Cloud Systems Inc. (`APEX`), Base Case, USD Millions (`WACC = 10.53%`, `TGR = 3.50%`, Blended EV = `USD 3,553.5M`, Implied Share Price = `USD 37.19`)*
-- **[`samples/FMCG_DCF_Model_EGP.xlsx`](./samples/FMCG_DCF_Model_EGP.xlsx)** — *NileDelta Consumer Goods SAE (`NDCG`), Base Case, EGP Millions (`50.00 EGP/USD`, Nominal EGP `WACC = 18.94%`, Nominal EGP `TGR = 10.00%`, Blended EV = `EGP 95,839.2M`, Implied Share Price = `EGP 645.06`)*
+- **[`samples/FMCG_DCF_Model_EGP.xlsx`](./samples/FMCG_DCF_Model_EGP.xlsx)** — *NileDelta Consumer Goods SAE (`NDCG`), Base Case, EGP Millions (`53.85 EGP/USD`, Nominal EGP `WACC = 26.06%`, Nominal EGP `TGR = 8.50%`, Blended EV = `EGP 68,010.6M`, Implied Share Price = `EGP 460.01`)*
 
 ### Wall Street Formatting Standard Inside Exported Workbooks
 | Font Color | Meaning |
@@ -54,15 +54,18 @@ All 4 tabs include frozen header/label panes, explicit ISO currency number forma
 
 ## Corporate Finance Methodology & Institutional Assumptions
 
-| Parameter | `USD` Nominal Regime | `EGP` Nominal Regime (Egypt Benchmark) |
+| Parameter | `USD` Nominal Regime | `EGP` Nominal Regime (Dec 22, 2026 Egypt Market Benchmarks) |
 | :--- | :--- | :--- |
-| **Risk-Free Rate (`Rf`)** | `4.25%` (US 10Y Treasury) | `15.50%` (10Y Sovereign EGP Yield Curve Benchmark) |
-| **Equity Risk Premium (`ERP`)** | `5.50%` | `6.00%` |
-| **Pre-Tax Cost of Debt (`Kd`)** | `6.50% – 6.80%` | `18.00% – 18.25%` |
-| **Revolver Interest Rate (BoP)** | `7.50% – 8.00%` | `19.25% – 19.50%` |
+| **Spot FX Default** | `1.00 USD` | `53.85 EGP/USD` (CBE Dec 22, 2026 average) |
+| **Risk-Free Rate (`Rf`)** | `4.25%` (US 10Y Treasury) | `24.00%` (Egypt 10Y EGP government bond yield: `24.09%`) |
+| **Equity Risk Premium (`ERP`)** | `5.50%` | `5.50%` *(avoids double-counting sovereign default spread already embedded in the `24.00%` local bond yield)* |
+| **Pre-Tax Cost of Debt (`Kd`)** | `6.50% – 6.80%` | `23.50%` (FMCG) / `24.50%` (SaaS & Custom) *(CBE `21.00%` overnight lending + `250–350 bps`)* |
+| **Revolver Interest Rate (BoP)** | `7.50% – 8.00%` | `24.50%` |
 | **Corporate Income Tax Rate** | `21.0%` (SaaS/Custom) / `22.5%` (FMCG) | `22.5%` (Egyptian Statutory Corporate Tax Rate) |
-| **Base CAPM WACC Range** | `8.01% – 10.53%` | `18.94% – 22.11%` |
-| **Base Terminal Growth (`TGR`)** | `2.50% – 3.50%` | `10.00% – 11.00%` (CBE Disinflation Steady-State) |
+| **Base CAPM WACC Range** | `8.01% – 10.53%` | `26.06% – 29.69%` |
+| **Nominal Terminal Growth (`TGR`)** | `2.50% – 3.50%` | `8.50%` Base / `9.50%` Bull / `7.00%` Bear *(anchored to CBE `7% ± 2%` medium-term inflation target)* |
+
+> **Sovereign Spread Non-Double-Counting Note (EGP CAPM):** Because the `24.00%` local-currency 10-year Egyptian government bond yield already embeds sovereign credit/default risk alongside expected EGP inflation, the EGP CAPM applies a mature-market `ERP = 5.50%` rather than stacking an additional country risk premium on top of an unadjusted sovereign yield. This methodological assumption is also documented directly in the `Assumptions` tab of every exported `.xlsx` workbook.
 
 1. **Non-Circular Debt & Liquidity Engine**: Interest expense is computed on **Beginning-of-Period (BoP)** debt balances (`LTD[t-1] × PreTaxKd + Revolver[t-1] × RevolverRate`) to eliminate iterative circular references both in TypeScript and in Excel.
 2. **Automatic Revolver Plug & Excess Cash Sweep**:

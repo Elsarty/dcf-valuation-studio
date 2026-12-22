@@ -96,26 +96,30 @@ const CURRENCY_MACRO_BY_PRESET: Record<
     },
   },
   EGP: {
-    // Institutional Egyptian Nominal Regime (CBE / 10Y Local Sovereign Curve & Corporate Credit Spreads)
+    // Dec 22, 2026 Egyptian Nominal Market Benchmarks:
+    // - Rf = 24.00% (Egypt 10Y EGP government bond yield: 24.09%)
+    // - ERP = 5.50% (avoids double-counting sovereign default spread already embedded in the 24.00% local bond yield)
+    // - Pre-Tax Kd = CBE 21.00% overnight lending rate + 250 bps (FMCG: 23.50%) / +350 bps (SaaS & Custom: 24.50%)
+    // - Revolver = 24.50%, Statutory Corporate Tax = 22.5%
     saas: {
-      riskFreeRate: 0.155, // 15.50% long-duration EGP sovereign benchmark yield
-      equityRiskPremium: 0.06, // 6.00% local equity risk premium
-      preTaxCostOfDebt: 0.1825, // 18.25% EGP corporate borrowing cost
-      revolverInterestRate: 0.195, // 19.50% EGP working-capital revolver/overdraft rate
-      taxRate: 0.225, // 22.50% Egyptian statutory corporate income tax rate
+      riskFreeRate: 0.24,
+      equityRiskPremium: 0.055,
+      preTaxCostOfDebt: 0.245,
+      revolverInterestRate: 0.245,
+      taxRate: 0.225,
     },
     fmcg: {
-      riskFreeRate: 0.155,
-      equityRiskPremium: 0.06,
-      preTaxCostOfDebt: 0.18, // 18.00% prime industrial/staples EGP debt cost
-      revolverInterestRate: 0.1925, // 19.25% EGP revolver rate
+      riskFreeRate: 0.24,
+      equityRiskPremium: 0.055,
+      preTaxCostOfDebt: 0.235,
+      revolverInterestRate: 0.245,
       taxRate: 0.225,
     },
     custom: {
-      riskFreeRate: 0.155,
-      equityRiskPremium: 0.06,
-      preTaxCostOfDebt: 0.1825,
-      revolverInterestRate: 0.195,
+      riskFreeRate: 0.24,
+      equityRiskPremium: 0.055,
+      preTaxCostOfDebt: 0.245,
+      revolverInterestRate: 0.245,
       taxRate: 0.225,
     },
   },
@@ -422,7 +426,7 @@ const SCENARIO_DRIVERS_BY_CURRENCY: Record<
     },
   },
   EGP: {
-    // Nominal EGP drivers incorporating Egyptian inflation pass-through & CBE steady-state nominal TGR
+    // Nominal EGP drivers anchored to Dec 2026 inflation pass-through & CBE 7% (+/- 2%) medium-term inflation target
     saas: {
       Base: {
         revenueGrowth: 0.37,
@@ -431,7 +435,7 @@ const SCENARIO_DRIVERS_BY_CURRENCY: Record<
         opexPct: 0.48,
         capexPct: 0.045,
         beta: 1.25,
-        terminalGrowthRate: 0.11, // 11.00% nominal EGP TGR vs ~22.11% nominal EGP WACC
+        terminalGrowthRate: 0.085, // 8.50% nominal EGP TGR vs ~29.69% nominal EGP WACC
         exitMultiple: 14.5,
       },
       Bull: {
@@ -441,7 +445,7 @@ const SCENARIO_DRIVERS_BY_CURRENCY: Record<
         opexPct: 0.45,
         capexPct: 0.04,
         beta: 1.15,
-        terminalGrowthRate: 0.1175,
+        terminalGrowthRate: 0.095,
         exitMultiple: 17.0,
       },
       Bear: {
@@ -451,7 +455,7 @@ const SCENARIO_DRIVERS_BY_CURRENCY: Record<
         opexPct: 0.52,
         capexPct: 0.055,
         beta: 1.38,
-        terminalGrowthRate: 0.095,
+        terminalGrowthRate: 0.07,
         exitMultiple: 11.5,
       },
     },
@@ -463,7 +467,7 @@ const SCENARIO_DRIVERS_BY_CURRENCY: Record<
         opexPct: 0.195,
         capexPct: 0.048,
         beta: 0.85,
-        terminalGrowthRate: 0.1, // 10.00% nominal EGP TGR vs ~18.94% nominal EGP WACC
+        terminalGrowthRate: 0.085, // 8.50% nominal EGP TGR vs ~26.06% nominal EGP WACC
         exitMultiple: 9.0,
       },
       Bull: {
@@ -473,7 +477,7 @@ const SCENARIO_DRIVERS_BY_CURRENCY: Record<
         opexPct: 0.18,
         capexPct: 0.045,
         beta: 0.78,
-        terminalGrowthRate: 0.1075,
+        terminalGrowthRate: 0.095,
         exitMultiple: 10.5,
       },
       Bear: {
@@ -483,7 +487,7 @@ const SCENARIO_DRIVERS_BY_CURRENCY: Record<
         opexPct: 0.215,
         capexPct: 0.055,
         beta: 0.95,
-        terminalGrowthRate: 0.0875,
+        terminalGrowthRate: 0.07,
         exitMultiple: 7.5,
       },
     },
@@ -495,7 +499,7 @@ const SCENARIO_DRIVERS_BY_CURRENCY: Record<
         opexPct: 0.29,
         capexPct: 0.048,
         beta: 1.05,
-        terminalGrowthRate: 0.105, // 10.50% nominal EGP TGR vs ~20.42% nominal EGP WACC
+        terminalGrowthRate: 0.085, // 8.50% nominal EGP TGR vs ~27.83% nominal EGP WACC
         exitMultiple: 11.5,
       },
       Bull: {
@@ -505,7 +509,7 @@ const SCENARIO_DRIVERS_BY_CURRENCY: Record<
         opexPct: 0.27,
         capexPct: 0.045,
         beta: 0.98,
-        terminalGrowthRate: 0.1125,
+        terminalGrowthRate: 0.095,
         exitMultiple: 13.5,
       },
       Bear: {
@@ -515,7 +519,7 @@ const SCENARIO_DRIVERS_BY_CURRENCY: Record<
         opexPct: 0.315,
         capexPct: 0.055,
         beta: 1.18,
-        terminalGrowthRate: 0.0925,
+        terminalGrowthRate: 0.07,
         exitMultiple: 9.5,
       },
     },
@@ -543,7 +547,7 @@ export function getPresetAssumptions(
       ticker: 'APEX',
       scenario,
       currency,
-      baseFxRate: 50.0,
+      baseFxRate: 53.85,
       fxMultiplier: 1.0,
       revenueGrowth: drivers.revenueGrowth,
       growthFadePerYear: drivers.growthFadePerYear,
@@ -583,7 +587,7 @@ export function getPresetAssumptions(
       ticker: 'NDCG',
       scenario,
       currency,
-      baseFxRate: 50.0,
+      baseFxRate: 53.85,
       fxMultiplier: 1.0,
       revenueGrowth: drivers.revenueGrowth,
       growthFadePerYear: drivers.growthFadePerYear,
@@ -622,7 +626,7 @@ export function getPresetAssumptions(
     ticker: 'CUST',
     scenario,
     currency,
-    baseFxRate: 50.0,
+    baseFxRate: 53.85,
     fxMultiplier: 1.0,
     revenueGrowth: drivers.revenueGrowth,
     growthFadePerYear: drivers.growthFadePerYear,

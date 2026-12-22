@@ -30,7 +30,7 @@ export interface ModelAssumptions {
   ticker: string;
   scenario: ScenarioId;
   currency: CurrencyCode;
-  baseFxRate: number; // EGP per 1 USD (default 50.0)
+  baseFxRate: number; // EGP per 1 USD (default 53.85 — CBE Dec 22, 2026 average)
   fxMultiplier: number; // FX sensitivity multiplier (default 1.0, range 0.70..1.40)
 
   // Forecast Operational Drivers (decimals)

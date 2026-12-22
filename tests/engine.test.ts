@@ -109,7 +109,13 @@ describe('Core 3-Statement Financial Engine & Institutional Currency Parity', ()
     }
   });
 
-  it('enforces EGP vs. USD discount-rate, cost-of-debt, and TGR currency consistency plus strict WACC > TGR guardrails', () => {
+  it('enforces EGP (Dec 22, 2026 Egypt benchmarks) vs. USD discount-rate, cost-of-debt, and TGR parity plus strict WACC > TGR guardrails', () => {
+    const expectedEgpTgr: Record<ScenarioId, number> = {
+      Base: 0.085,
+      Bull: 0.095,
+      Bear: 0.07,
+    };
+
     for (const preset of presets) {
       for (const scenario of scenarios) {
         const usdAssump = getPresetAssumptions(preset, scenario, 'USD');
@@ -118,9 +124,13 @@ describe('Core 3-Statement Financial Engine & Institutional Currency Parity', ()
         const usdOut = runFinancialModel(usdAssump);
         const egpOut = runFinancialModel(egpAssump);
 
-        // USD nominal benchmark checks (US 10Y Rf ~4.25%, WACC ~7-12%, TGR ~2.0-4.0%)
-        expect(usdAssump.riskFreeRate).toBeGreaterThanOrEqual(0.03);
-        expect(usdAssump.riskFreeRate).toBeLessThanOrEqual(0.06);
+        // Spot FX default: 53.85 EGP/USD (CBE Dec 22, 2026 average)
+        expect(egpAssump.baseFxRate).toBeCloseTo(53.85, 6);
+        expect(egpOut.effectiveFxScale).toBeCloseTo(53.85, 6);
+
+        // USD nominal benchmark checks (unchanged US 10Y Rf 4.25%, ERP 5.50%, WACC ~8-11%, TGR 2.0-4.0%)
+        expect(usdAssump.riskFreeRate).toBeCloseTo(0.0425, 6);
+        expect(usdAssump.equityRiskPremium).toBeCloseTo(0.055, 6);
         expect(usdOut.dcf.wacc.effectiveWacc).toBeGreaterThan(0.07);
         expect(usdOut.dcf.wacc.effectiveWacc).toBeLessThan(0.14);
         expect(usdAssump.terminalGrowthRate).toBeGreaterThanOrEqual(0.015);
@@ -129,19 +139,30 @@ describe('Core 3-Statement Financial Engine & Institutional Currency Parity', ()
           usdAssump.terminalGrowthRate + 0.02
         );
 
-        // EGP nominal benchmark checks (never discounted with ~4% USD Rf or ~9-10% USD WACC!)
-        expect(egpAssump.riskFreeRate).toBeGreaterThanOrEqual(0.14);
-        expect(egpAssump.preTaxCostOfDebt).toBeGreaterThan(egpAssump.riskFreeRate);
-        expect(egpAssump.revolverInterestRate).toBeGreaterThan(
-          egpAssump.preTaxCostOfDebt
+        // EGP Dec 22, 2026 Egyptian nominal market benchmarks
+        expect(egpAssump.riskFreeRate).toBeCloseTo(0.24, 6);
+        expect(egpAssump.equityRiskPremium).toBeCloseTo(0.055, 6);
+        expect(egpAssump.preTaxCostOfDebt).toBeCloseTo(
+          preset === 'fmcg' ? 0.235 : 0.245,
+          6
         );
-        expect(egpAssump.taxRate).toBeCloseTo(0.225, 4);
-        expect(egpOut.dcf.wacc.effectiveWacc).toBeGreaterThan(0.17);
-        expect(egpAssump.terminalGrowthRate).toBeGreaterThanOrEqual(0.08);
-        expect(egpAssump.terminalGrowthRate).toBeLessThan(egpAssump.riskFreeRate);
+        expect(egpAssump.revolverInterestRate).toBeCloseTo(0.245, 6);
+        expect(egpAssump.taxRate).toBeCloseTo(0.225, 6);
+        expect(egpAssump.terminalGrowthRate).toBeCloseTo(
+          expectedEgpTgr[scenario],
+          6
+        );
+
+        // Nominal EGP WACC > 25% and well above nominal TGR
+        expect(egpOut.dcf.wacc.effectiveWacc).toBeGreaterThan(0.25);
         expect(egpOut.dcf.wacc.effectiveWacc).toBeGreaterThan(
-          egpAssump.terminalGrowthRate + 0.05
+          egpAssump.terminalGrowthRate + 0.15
         );
+
+        // Nominal EGP forecast revenue growth exceeds CBE 7% medium-term inflation across all 5 forecast years
+        for (let t = 3; t < 8; t++) {
+          expect(egpOut.incomeStatement[t].revenueGrowth!).toBeGreaterThan(0.09);
+        }
         expect(egpAssump.revenueGrowth).toBeGreaterThan(usdAssump.revenueGrowth);
       }
     }
@@ -150,10 +171,14 @@ describe('Core 3-Statement Financial Engine & Institutional Currency Parity', ()
     const startUsd = getPresetAssumptions('fmcg', 'Base', 'USD');
     const switchedEgp = switchCurrencyRegime(startUsd, 'EGP');
     expect(switchedEgp.currency).toBe('EGP');
-    expect(switchedEgp.riskFreeRate).toBeGreaterThanOrEqual(0.14);
-    expect(switchedEgp.terminalGrowthRate).toBeGreaterThanOrEqual(0.08);
-    expect(runFinancialModel(switchedEgp).dcf.wacc.effectiveWacc).toBeGreaterThan(
-      0.17
+    expect(switchedEgp.riskFreeRate).toBeCloseTo(0.24, 6);
+    expect(switchedEgp.equityRiskPremium).toBeCloseTo(0.055, 6);
+    expect(switchedEgp.preTaxCostOfDebt).toBeCloseTo(0.235, 6);
+    expect(switchedEgp.revolverInterestRate).toBeCloseTo(0.245, 6);
+    expect(switchedEgp.terminalGrowthRate).toBeCloseTo(0.085, 6);
+    expect(runFinancialModel(switchedEgp).dcf.wacc.effectiveWacc).toBeCloseTo(
+      0.26059375,
+      6
     );
 
     const switchedBackUsd = switchCurrencyRegime(switchedEgp, 'USD');

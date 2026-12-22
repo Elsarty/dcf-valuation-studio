@@ -272,7 +272,7 @@ export function buildValuationWorkbook(
     [7, 'Company Preset', assumptions.presetId.toUpperCase(), 'Preset Archetype'],
     [8, 'Scenario Case', assumptions.scenario, 'Base / Bull / Bear'],
     [9, 'Active Reporting Currency', assumptions.currency, 'USD or EGP'],
-    [10, 'Base Exchange Rate (EGP per 1 USD)', assumptions.baseFxRate, 'Spot FX Benchmark', DEC2_FMT],
+    [10, 'Base Exchange Rate (EGP per 1 USD)', assumptions.baseFxRate, 'CBE Dec 22, 2026 Spot FX Average', DEC2_FMT],
     [11, 'FX Sensitivity Multiplier', assumptions.fxMultiplier, 'FX Translation Shock Factor', MULT_FMT],
   ];
 
@@ -357,8 +357,25 @@ export function buildValuationWorkbook(
   styleLabelCell(wsAssump.getCell(31, 2), 'Excess Cash Sweep % (LT Debt Prepayment)');
   setInputCell(wsAssump.getCell(31, 3), clampedSweepPct, PCT_FMT_1);
 
+  const setNote = (rowNum: number, text: string): void => {
+    const noteCell = wsAssump.getCell(rowNum, 4);
+    noteCell.value = text;
+    noteCell.font = {
+      name: FONT_FAMILY,
+      size: 9,
+      italic: true,
+      color: { argb: COLOR_MUTED_TEXT },
+    };
+  };
+
   styleLabelCell(wsAssump.getCell(32, 2), 'Revolving Credit Facility Interest Rate (BoP)');
   setInputCell(wsAssump.getCell(32, 3), assumptions.revolverInterestRate, PCT_FMT_2);
+  setNote(
+    32,
+    currency === 'EGP'
+      ? 'CBE 21.00% overnight lending + 350 bps (24.50%)'
+      : 'Senior working-capital revolver margin'
+  );
 
   // Section D: Tax, CAPM WACC & Valuation Parameters (Rows 34..51)
   styleSectionHeader(wsAssump, 34, 'TAX, CAPM WACC & TERMINAL VALUATION PARAMETERS', 2, 9);
@@ -366,12 +383,30 @@ export function buildValuationWorkbook(
   const clampedDebtWeight = Math.min(0.99, Math.max(0, assumptions.targetDebtWeight));
   styleLabelCell(wsAssump.getCell(35, 2), 'Effective Corporate Tax Rate');
   setInputCell(wsAssump.getCell(35, 3), assumptions.taxRate, PCT_FMT_1);
+  setNote(
+    35,
+    currency === 'EGP'
+      ? 'Egyptian statutory corporate income tax rate (22.5%)'
+      : 'Corporate statutory / effective income tax rate'
+  );
 
   styleLabelCell(wsAssump.getCell(36, 2), 'Risk-Free Rate (Rf)');
   setInputCell(wsAssump.getCell(36, 3), assumptions.riskFreeRate, PCT_FMT_2);
+  setNote(
+    36,
+    currency === 'EGP'
+      ? 'Egypt 10Y EGP gov bond yield (Dec 22, 2026: 24.09%)'
+      : 'US 10Y Treasury yield benchmark'
+  );
 
   styleLabelCell(wsAssump.getCell(37, 2), 'Equity Risk Premium (ERP)');
   setInputCell(wsAssump.getCell(37, 3), assumptions.equityRiskPremium, PCT_FMT_2);
+  setNote(
+    37,
+    currency === 'EGP'
+      ? 'Mature-market ERP (5.50%); avoids double-counting sovereign default spread embedded in 24.00% local bond yield'
+      : 'Mature-market equity risk premium (5.50%)'
+  );
 
   styleLabelCell(wsAssump.getCell(38, 2), 'Equity Levered Beta');
   setInputCell(wsAssump.getCell(38, 3), assumptions.beta, DEC2_FMT);
@@ -384,6 +419,12 @@ export function buildValuationWorkbook(
 
   styleLabelCell(wsAssump.getCell(40, 2), 'Pre-Tax Cost of Long-Term Debt (Kd)');
   setInputCell(wsAssump.getCell(40, 3), assumptions.preTaxCostOfDebt, PCT_FMT_2);
+  setNote(
+    40,
+    currency === 'EGP'
+      ? 'CBE 21.00% overnight lending + 250 bps (FMCG) / +350 bps (SaaS/Custom)'
+      : 'Corporate senior long-term debt yield'
+  );
 
   styleLabelCell(wsAssump.getCell(41, 2), 'After-Tax Cost of Debt (Kd * (1 - Tax))', { bold: true });
   setFormulaCell(wsAssump.getCell(41, 3), 'C40*(1-C35)', model.dcf.wacc.afterTaxCostOfDebt, {
@@ -433,6 +474,12 @@ export function buildValuationWorkbook(
 
   styleLabelCell(wsAssump.getCell(48, 2), 'Perpetuity Terminal Growth Rate (TGR)');
   setInputCell(wsAssump.getCell(48, 3), assumptions.terminalGrowthRate, PCT_FMT_2);
+  setNote(
+    48,
+    currency === 'EGP'
+      ? 'Anchored to CBE 7% (+/- 2%) medium-term inflation target (Base 8.5%, Bull 9.5%, Bear 7.0%)'
+      : 'Long-run nominal USD GDP growth anchor'
+  );
 
   styleLabelCell(wsAssump.getCell(49, 2), 'Exit EV / Year-5 EBITDA Multiple');
   setInputCell(wsAssump.getCell(49, 3), assumptions.exitMultiple, MULT_FMT);

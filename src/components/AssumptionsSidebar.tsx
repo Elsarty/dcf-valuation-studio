@@ -601,7 +601,7 @@ export const AssumptionsSidebar: React.FC<AssumptionsSidebarProps> = ({
                   <input
                     type="number"
                     min={0}
-                    max={25}
+                    max={35}
                     step={0.25}
                     value={Number((assumptions.riskFreeRate * 100).toFixed(2))}
                     onChange={(e) => {

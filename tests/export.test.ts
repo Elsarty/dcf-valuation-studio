@@ -204,6 +204,9 @@ async function verifyWorkbookFormulasAndValues(
   expect(ws3S.getCell('F6').font?.color?.argb).toBe('FF008000'); // Green cross-sheet link
   expect(ws3S.getCell('F6').numFmt).toContain(`"${currency}"`);
   expect(wsDcf.getCell('E41').numFmt).toContain(`"${currency}"`);
+  if (currency === 'EGP') {
+    expect(String(wsAssump.getCell('D37').value)).toContain('double-counting');
+  }
 
   // Real Excel formula engine recalculation via HyperFormula
   const { hf, totalFormulaCellsEvaluated } = buildEvaluatedHyperFormula(wb);
