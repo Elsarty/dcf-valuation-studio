@@ -1,8 +1,12 @@
 # DCF Valuation Studio
 
-**Institutional Dynamic 3-Statement Financial Model, DCF Valuation Engine, 5,000-Iteration Monte Carlo Simulator, and Live-Formula Excel (`.xlsx`) Exporter.**
+**Institutional Dynamic 3-Statement Financial Model, Currency-Consistent DCF Valuation Engine (`USD` & `EGP`), 5,000-Iteration Monte Carlo Simulator, and Live-Formula Excel (`.xlsx`) Exporter.**
 
-Built with React, TypeScript, Vite, Tailwind CSS, Recharts, and ExcelJS in a dark institutional terminal interface (`obsidian/charcoal` surfaces, tabular monospace metrics, responsive desktop & mobile ergonomics).
+- **Live Production Application:** **[https://elsarty.github.io/dcf-valuation-studio/](https://elsarty.github.io/dcf-valuation-studio/)**
+- **Committed Live-Formula Excel Sample (USD — SaaS / FinTech):** **[`samples/SaaS_FinTech_DCF_Model_USD.xlsx`](./samples/SaaS_FinTech_DCF_Model_USD.xlsx)**
+- **Committed Live-Formula Excel Sample (EGP — FMCG / Manufacturing):** **[`samples/FMCG_DCF_Model_EGP.xlsx`](./samples/FMCG_DCF_Model_EGP.xlsx)**
+
+Built with React, TypeScript, Vite, Tailwind CSS, Recharts, and ExcelJS in a dark institutional terminal interface (`obsidian/charcoal` surfaces, tabular monospace metrics, responsive `1920×1080` desktop and `390×844` mobile ergonomics).
 
 ---
 
@@ -10,23 +14,23 @@ Built with React, TypeScript, Vite, Tailwind CSS, Recharts, and ExcelJS in a dar
 
 - **Integrated 3-Statement Financial Model (3Y Historical `2023A–2025A` + 5Y Forecast `2026E–2030E`)**
   - **Income Statement**: Revenue growth with annual fade schedule, COGS, Gross Profit/Margin, OpEx breakdown (R&D, S&M, G&A), EBITDA, D&A, EBIT, non-circular BoP Interest Expense, EBT, Tax, and Net Income.
-  - **Balance Sheet**: Working capital modeled via DSO / DIO / DPO, Net PP&E roll-forward, Long-Term Debt with scheduled amortization and excess cash sweep, and an automatic **Revolving Credit Facility liquidity plug** guaranteeing `Assets − (Liabilities + Equity) = 0.00` across every preset, scenario, and extreme stress test.
+  - **Balance Sheet**: Working capital modeled via DSO / DIO / DPO, Net PP&E roll-forward, Long-Term Debt with scheduled amortization and excess cash sweep, and an automatic **Revolving Credit Facility liquidity plug** guaranteeing `Assets − (Liabilities + Equity) = 0.00` across every preset, scenario, currency, and stress test.
   - **Indirect Cash Flow Statement**: Fully tied to Net Income, D&A, working capital cash movements, CapEx, LT Debt amortization/sweep, and Revolver draws/paydowns.
 - **3 Switchable Institutional Company Presets**
   - **SaaS / FinTech Growth (`APEX`)**: High-margin recurring software & payments platform (`77.0%` Gross Margin, asset-light CapEx, strong operating leverage).
-  - **Mature FMCG / Manufacturing (`NDCG`)**: Cash-generative staples manufacturer with physical inventory cycles, plant CapEx, and scheduled debt paydown.
+  - **Mature FMCG / Manufacturing (`NDCG`)**: Cash-generative consumer staples manufacturer with physical inventory cycles, steady plant CapEx, and scheduled debt paydown.
   - **Custom Model (`CUST`)**: Editable institutional baseline with expandable company profile, working capital (DSO/DIO/DPO), and CAPM parameters.
-- **Multi-Currency (`USD` / `EGP`) & FX Sensitivity Engine**
-  - Seamless reporting currency switch between `USD` and `EGP` (default benchmark `50.00 EGP/USD`) plus a real-time **FX Sensitivity Multiplier (`0.70x–1.40x`)** scaling all monetary schedules while preserving ratios, margins, WACC, and upside percentages.
+- **Currency-Consistent Multi-Currency Engine (`USD` & `EGP`)**
+  - Enforces **International Fisher & Damodaran Currency Consistency**: nominal `USD` cash flows are discounted with US nominal CAPM rates (`4.25%` Rf, `8.0%–10.5%` WACC, `2.5%–3.5%` TGR), while nominal `EGP` cash flows automatically transition to Egyptian nominal macro benchmarks (`15.50%` 10Y EGP Rf, `18.0%–18.25%` EGP Pre-Tax Cost of Debt, `22.5%` Egyptian corporate tax rate, `18.9%–22.1%` nominal EGP WACC, `10.0%–11.0%` nominal EGP TGR, and inflation-adjusted nominal revenue growth) at `50.00 EGP/USD` plus a live **FX Sensitivity Multiplier (`0.70x–1.40x`)**.
 - **Dual-Method DCF Valuation & 5×5 Sensitivity Heatmaps**
   - CAPM Cost of Equity (`Ke = Rf + β × ERP`) and after-tax Cost of Debt WACC build (with optional manual WACC override).
-  - 5-year Unlevered Free Cash Flow (`UFCF = NOPAT + D&A − CapEx − ΔNWC`) discounted via end-of-year convention.
-  - Side-by-side **Gordon Growth Perpetuity** and **Exit EV/EBITDA Multiple** valuations, 50/50 blended Enterprise-to-Equity bridge, **Football Field valuation chart**, and two color-coded **5×5 sensitivity heatmaps** (`WACC vs. TGR` and `WACC vs. Exit Multiple`).
+  - 5-year Unlevered Free Cash Flow (`UFCF = NOPAT + D&A − CapEx − ΔNWC`) discounted via end-of-year convention matching Excel `NPV()`.
+  - Side-by-side **Gordon Growth Perpetuity** and **Exit EV/EBITDA Multiple** valuations, 50/50 blended Enterprise-to-Equity bridge (`Equity Value = EV − Total Debt + Cash`), **Football Field valuation chart**, and two color-coded **5×5 sensitivity heatmaps** (`WACC vs. TGR` and `WACC vs. Exit Multiple`).
 - **5,000-Iteration Client-Side Monte Carlo Simulator**
-  - Seeded Mulberry32 + Box-Muller Gaussian sampling across 6 key value drivers (Revenue Growth, Gross Margin, OpEx %, WACC, Terminal Growth Rate, Exit Multiple).
+  - Seeded Mulberry32 + Box-Muller Gaussian sampling across 6 key value drivers (Revenue Growth, Gross Margin, OpEx %, WACC, Terminal Growth Rate, Exit Multiple) with strict `WACC > TGR` (`≥ 100 bps` spread) enforcement on every draw.
   - Real-time P10 / P50 / P90 valuation callouts, probability of exceeding market price, 24-bin empirical histogram, and ±1σ **Tornado driver sensitivity rankings**.
 - **One-Click Live-Formula Excel (`.xlsx`) Exporter**
-  - Generates a 4-tab institutional workbook (`Assumptions`, `3-Statement Model`, `DCF & Sensitivity`, `Audit Check`) where **every calculated cell uses live Excel formulas** (`SUM`, `NPV`, `MAX`, `MIN`, `IF`, `ABS`, cross-sheet references — zero hardcoded calculated outputs).
+  - Generates a 4-tab institutional workbook (`Assumptions`, `3-Statement Model`, `DCF & Sensitivity`, `Audit Check`) containing **638 live working Excel formulas** (`SUM`, `NPV`, `MAX`, `MIN`, `IF`, `ABS`, cross-sheet references — zero hardcoded calculated outputs), verified in CI by headless **HyperFormula** spreadsheet evaluation.
 
 ---
 
@@ -34,8 +38,8 @@ Built with React, TypeScript, Vite, Tailwind CSS, Recharts, and ExcelJS in a dar
 
 Ready-to-open institutional Excel models are committed directly in [`samples/`](./samples/):
 
-- **[`samples/SaaS_FinTech_DCF_Model_USD.xlsx`](./samples/SaaS_FinTech_DCF_Model_USD.xlsx)** — *ApexFlow Cloud Systems Inc. (`APEX`), Base Case, USD Millions*
-- **[`samples/FMCG_DCF_Model_EGP.xlsx`](./samples/FMCG_DCF_Model_EGP.xlsx)** — *NileDelta Consumer Goods SAE (`NDCG`), Base Case, EGP Millions (`50.00 EGP/USD`)*
+- **[`samples/SaaS_FinTech_DCF_Model_USD.xlsx`](./samples/SaaS_FinTech_DCF_Model_USD.xlsx)** — *ApexFlow Cloud Systems Inc. (`APEX`), Base Case, USD Millions (`WACC = 10.53%`, `TGR = 3.50%`, Blended EV = `USD 3,553.5M`, Implied Share Price = `USD 37.19`)*
+- **[`samples/FMCG_DCF_Model_EGP.xlsx`](./samples/FMCG_DCF_Model_EGP.xlsx)** — *NileDelta Consumer Goods SAE (`NDCG`), Base Case, EGP Millions (`50.00 EGP/USD`, Nominal EGP `WACC = 18.94%`, Nominal EGP `TGR = 10.00%`, Blended EV = `EGP 95,839.2M`, Implied Share Price = `EGP 645.06`)*
 
 ### Wall Street Formatting Standard Inside Exported Workbooks
 | Font Color | Meaning |
@@ -48,7 +52,17 @@ All 4 tabs include frozen header/label panes, explicit ISO currency number forma
 
 ---
 
-## Corporate Finance Methodology & Assumptions
+## Corporate Finance Methodology & Institutional Assumptions
+
+| Parameter | `USD` Nominal Regime | `EGP` Nominal Regime (Egypt Benchmark) |
+| :--- | :--- | :--- |
+| **Risk-Free Rate (`Rf`)** | `4.25%` (US 10Y Treasury) | `15.50%` (10Y Sovereign EGP Yield Curve Benchmark) |
+| **Equity Risk Premium (`ERP`)** | `5.50%` | `6.00%` |
+| **Pre-Tax Cost of Debt (`Kd`)** | `6.50% – 6.80%` | `18.00% – 18.25%` |
+| **Revolver Interest Rate (BoP)** | `7.50% – 8.00%` | `19.25% – 19.50%` |
+| **Corporate Income Tax Rate** | `21.0%` (SaaS/Custom) / `22.5%` (FMCG) | `22.5%` (Egyptian Statutory Corporate Tax Rate) |
+| **Base CAPM WACC Range** | `8.01% – 10.53%` | `18.94% – 22.11%` |
+| **Base Terminal Growth (`TGR`)** | `2.50% – 3.50%` | `10.00% – 11.00%` (CBE Disinflation Steady-State) |
 
 1. **Non-Circular Debt & Liquidity Engine**: Interest expense is computed on **Beginning-of-Period (BoP)** debt balances (`LTD[t-1] × PreTaxKd + Revolver[t-1] × RevolverRate`) to eliminate iterative circular references both in TypeScript and in Excel.
 2. **Automatic Revolver Plug & Excess Cash Sweep**:
@@ -57,13 +71,9 @@ All 4 tabs include frozen header/label panes, explicit ISO currency number forma
    - If `CashBeforePlug − Revolver[t-1] < MinCash`, the Revolving Credit Facility draws automatically to maintain `MinCash`: `Revolver[t] = MAX(0, MinCash + Revolver[t-1] − CashBeforePlug)`.
    - Excess cash above `MinCash` (after retiring any prior Revolver balance) sweeps `CashSweepPct` toward optional LT Debt prepayment, ensuring `Assets − (Liabilities + Equity) = 0.00` identically across all scenarios.
 3. **D&A Asset Floor**: Forecast D&A is bounded by `MIN(NetPPE[t-1] + CapEx[t], Revenue[t] × daPct)` so Net PP&E never becomes negative while keeping IS D&A, BS Net PP&E, and CFS D&A 100% reconciled.
-4. **DCF Valuation & Equity Bridge**:
-   - `WACC = Ke × (1 − Wd) + Kd × (1 − TaxRate) × Wd`, where `Ke = Rf + β × ERP`.
-   - End-of-year discounting (`t = 1..5`) matching Excel's native `NPV(WACC, UFCF_2026E:UFCF_2030E)`.
-   - Perpetuity Terminal Value enforces a minimum 50 bps spread (`MAX(0.5%, WACC − TGR)`).
-   - Implied Equity Value bridges from Enterprise Value using the `2025A` valuation-date balance sheet (`+ Cash − Total Debt`).
-5. **Monte Carlo Sampling Parameters**:
-   - 5,000 independent paths sampling `Revenue Growth (σ = 3.5%)`, `Gross Margin (σ = 2.5%)`, `OpEx % (σ = 2.0%)`, `WACC (σ = 1.0%)`, `TGR (σ = 0.5%)`, and `Exit Multiple (σ = 1.5x)` with institutional sanity clamps.
+4. **Strict `WACC > TGR` Guardrail & EV-to-Equity Bridge**:
+   - Gordon Growth Perpetuity caps effective TGR at `MIN(TGR, WACC − 0.50%)` in both numerator and denominator (`100 bps` spread floor in Monte Carlo draws), preventing mathematical blow-up or negative denominators under extreme stress overrides.
+   - Implied Equity Value bridges from Enterprise Value using the `2025A` valuation-date balance sheet: `Equity Value = Enterprise Value − Total Debt (2025A) + Cash (2025A)`.
 
 ---
 
@@ -74,12 +84,12 @@ dcf-valuation-studio/
 ├── src/
 │   ├── engine/               # Pure TypeScript financial modeling & simulation core
 │   │   ├── types.ts          # Locked interfaces for statements, DCF, and Monte Carlo
-│   │   ├── presets.ts        # SaaS, FMCG, and Custom historical & scenario presets
+│   │   ├── presets.ts        # USD & EGP currency-consistent macro & company presets
 │   │   ├── statements.ts     # 3-Statement engine with Revolver plug & Cash Sweep
 │   │   ├── dcf.ts            # CAPM WACC, UFCF, Perpetuity/Exit DCF & 5x5 matrices
 │   │   └── monteCarlo.ts     # 5,000-iteration seeded Monte Carlo & Tornado engine
 │   ├── export/               # Live-formula Excel (.xlsx) exporter (ExcelJS)
-│   │   ├── excelExporter.ts  # 4-tab live-formula workbook builder
+│   │   ├── excelExporter.ts  # 4-tab live-formula workbook builder (638 formulas)
 │   │   └── browserDownload.ts# Client-side Blob .xlsx download trigger
 │   ├── components/           # Dark institutional UI components & charts
 │   │   ├── TopBar.tsx
@@ -94,10 +104,10 @@ dcf-valuation-studio/
 │   └── generate-samples.ts   # CLI script generating committed samples/*.xlsx
 ├── samples/                  # Pre-generated live-formula Excel workbooks
 ├── tests/
-│   ├── engine.test.ts        # Balance Sheet, 100-case stress, DCF & Monte Carlo tests
-│   └── export.test.ts        # ExcelJS round-trip formula & audit-check tests
+│   ├── engine.test.ts        # Balance Sheet, currency parity, 100-case stress & DCF tests
+│   └── export.test.ts        # Real HyperFormula Excel recalculation & formula audit suite
 └── .github/workflows/
-    └── deploy.yml            # GitHub Pages automated CI/CD workflow
+    └── deploy.yml            # Zero-warning Node 24 GitHub Pages CI/CD workflow
 ```
 
 ---
@@ -114,7 +124,7 @@ npm run dev
 # 3. Regenerate live-formula sample workbooks in samples/
 npm run generate:samples
 
-# 4. Run full automated unit & Excel formula verification suite (Vitest)
+# 4. Run full unit + HyperFormula live Excel evaluation suite (Vitest)
 npm run test
 
 # 5. Type-check and build production bundle (configured with base: './')
@@ -123,9 +133,3 @@ npm run build
 # 6. Preview production build locally
 npm run preview
 ```
-
----
-
-## GitHub Pages Deployment
-
-Configured with `base: './'` in `vite.config.ts` and automated deployment via GitHub Actions on push to `main` (see `.github/workflows/deploy.yml`, or `docs/github-pages-deploy.yml` if deployed via OAuth token without `workflow` scope).

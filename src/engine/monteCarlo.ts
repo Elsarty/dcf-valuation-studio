@@ -127,8 +127,8 @@ function buildTornadoAnalysis(
   });
 
   // 4. WACC (±1.0%)
-  const waccLow = clamp(baseWacc - DRIVER_SD.wacc, 0.025, 0.35);
-  const waccHigh = clamp(baseWacc + DRIVER_SD.wacc, 0.025, 0.35);
+  const waccLow = clamp(baseWacc - DRIVER_SD.wacc, 0.025, 0.45);
+  const waccHigh = clamp(baseWacc + DRIVER_SD.wacc, 0.025, 0.45);
   specs.push({
     driver: 'WACC',
     lowAssumptions: { ...assumptions, waccOverride: waccLow },
@@ -138,7 +138,7 @@ function buildTornadoAnalysis(
   });
 
   // 5. Terminal Growth Rate (±0.5%)
-  const maxSafeTgr = Math.min(0.08, baseWacc - 0.0075);
+  const maxSafeTgr = Math.min(0.16, baseWacc - 0.01);
   const tgrLow = clamp(
     assumptions.terminalGrowthRate - DRIVER_SD.terminalGrowthRate,
     -0.01,
@@ -217,7 +217,7 @@ export function runMonteCarloSimulation(
     const sampledRevGrowth = clamp(
       assumptions.revenueGrowth + randNormal() * DRIVER_SD.revenueGrowth,
       -0.4,
-      0.85
+      0.9
     );
     const sampledGrossMargin = clamp(
       assumptions.grossMargin + randNormal() * DRIVER_SD.grossMargin,
@@ -232,12 +232,12 @@ export function runMonteCarloSimulation(
     const sampledWacc = clamp(
       baseWacc + randNormal() * DRIVER_SD.wacc,
       0.03,
-      0.35
+      0.45
     );
     const sampledTgr = clamp(
       assumptions.terminalGrowthRate + randNormal() * DRIVER_SD.terminalGrowthRate,
       -0.01,
-      Math.min(0.08, sampledWacc - 0.01)
+      Math.min(0.16, sampledWacc - 0.01)
     );
     const sampledExitMult = clamp(
       assumptions.exitMultiple + randNormal() * DRIVER_SD.exitMultiple,

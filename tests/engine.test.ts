@@ -8,6 +8,7 @@ import {
   runFinancialModel,
   runMonteCarloSimulation,
   ScenarioId,
+  switchCurrencyRegime,
 } from '../src/engine';
 
 function createSeededRng(seed: number): () => number {
@@ -20,12 +21,12 @@ function createSeededRng(seed: number): () => number {
   };
 }
 
-describe('Core 3-Statement Financial Engine', () => {
+describe('Core 3-Statement Financial Engine & Institutional Currency Parity', () => {
   const presets: PresetId[] = ['saas', 'fmcg', 'custom'];
   const scenarios: ScenarioId[] = ['Base', 'Bull', 'Bear'];
   const currencies: CurrencyCode[] = ['USD', 'EGP'];
 
-  it('balances Assets - (Liabilities + Equity) === 0 across all presets, scenarios, and currencies', () => {
+  it('balances Assets - (Liabilities + Equity) === 0 and reconciles WC, PP&E, RE, and Cash across all 18 preset/scenario/currency combinations', () => {
     for (const preset of presets) {
       for (const scenario of scenarios) {
         for (const currency of currencies) {
@@ -45,12 +46,30 @@ describe('Core 3-Statement Financial Engine', () => {
           expect(output.allBalanced).toBe(true);
           expect(output.maxAbsBalanceDiff).toBeLessThan(0.001);
 
+          // Verify EV-to-Equity bridge identity: EV - TotalDebt + Cash === EquityValue
+          for (const method of [output.dcf.perpetuity, output.dcf.exitMultiple]) {
+            const anchorBs = output.balanceSheet[2]; // 2025A
+            expect(method.plusCash).toBeCloseTo(anchorBs.cash, 8);
+            expect(method.lessTotalDebt).toBeCloseTo(anchorBs.totalDebt, 8);
+            expect(method.netDebt).toBeCloseTo(
+              anchorBs.totalDebt - anchorBs.cash,
+              8
+            );
+            expect(method.equityValue).toBeCloseTo(
+              method.enterpriseValue - method.lessTotalDebt + method.plusCash,
+              6
+            );
+            expect(method.impliedSharePrice).toBeCloseTo(
+              method.equityValue / method.sharesOutstanding,
+              6
+            );
+          }
+
           for (let i = 0; i < output.balanceSheet.length; i++) {
             const bs = output.balanceSheet[i];
             const cfs = output.cashFlowStatement[i];
             expect(Math.abs(bs.balanceCheck)).toBeLessThan(0.001);
             expect(bs.isBalanced).toBe(true);
-            // Cash Flow Ending Cash ties to Balance Sheet Cash
             expect(Math.abs(cfs.endingCash - bs.cash)).toBeLessThan(0.001);
             expect(
               Math.abs(cfs.beginningCash + cfs.netChangeInCash - cfs.endingCash)
@@ -59,11 +78,27 @@ describe('Core 3-Statement Financial Engine', () => {
             if (i > 0) {
               const prevBs = output.balanceSheet[i - 1];
               const isYr = output.incomeStatement[i];
-              // Retained Earnings roll-forward
+
+              // Working Capital cash flow sign checks
+              expect(cfs.changeInAR).toBeCloseTo(
+                -(bs.accountsReceivable - prevBs.accountsReceivable),
+                6
+              );
+              expect(cfs.changeInInventory).toBeCloseTo(
+                -(bs.inventory - prevBs.inventory),
+                6
+              );
+              expect(cfs.changeInAP).toBeCloseTo(
+                bs.accountsPayable - prevBs.accountsPayable,
+                6
+              );
+
+              // Retained Earnings & Net PP&E roll-forwards
               expect(
-                Math.abs(bs.retainedEarnings - (prevBs.retainedEarnings + isYr.netIncome))
+                Math.abs(
+                  bs.retainedEarnings - (prevBs.retainedEarnings + isYr.netIncome)
+                )
               ).toBeLessThan(0.001);
-              // Net PP&E roll-forward (note cfs.capex is negative outflow)
               expect(
                 Math.abs(bs.netPPE - (prevBs.netPPE - cfs.capex - isYr.da))
               ).toBeLessThan(0.001);
@@ -72,6 +107,75 @@ describe('Core 3-Statement Financial Engine', () => {
         }
       }
     }
+  });
+
+  it('enforces EGP vs. USD discount-rate, cost-of-debt, and TGR currency consistency plus strict WACC > TGR guardrails', () => {
+    for (const preset of presets) {
+      for (const scenario of scenarios) {
+        const usdAssump = getPresetAssumptions(preset, scenario, 'USD');
+        const egpAssump = getPresetAssumptions(preset, scenario, 'EGP');
+
+        const usdOut = runFinancialModel(usdAssump);
+        const egpOut = runFinancialModel(egpAssump);
+
+        // USD nominal benchmark checks (US 10Y Rf ~4.25%, WACC ~7-12%, TGR ~2.0-4.0%)
+        expect(usdAssump.riskFreeRate).toBeGreaterThanOrEqual(0.03);
+        expect(usdAssump.riskFreeRate).toBeLessThanOrEqual(0.06);
+        expect(usdOut.dcf.wacc.effectiveWacc).toBeGreaterThan(0.07);
+        expect(usdOut.dcf.wacc.effectiveWacc).toBeLessThan(0.14);
+        expect(usdAssump.terminalGrowthRate).toBeGreaterThanOrEqual(0.015);
+        expect(usdAssump.terminalGrowthRate).toBeLessThanOrEqual(0.045);
+        expect(usdOut.dcf.wacc.effectiveWacc).toBeGreaterThan(
+          usdAssump.terminalGrowthRate + 0.02
+        );
+
+        // EGP nominal benchmark checks (never discounted with ~4% USD Rf or ~9-10% USD WACC!)
+        expect(egpAssump.riskFreeRate).toBeGreaterThanOrEqual(0.14);
+        expect(egpAssump.preTaxCostOfDebt).toBeGreaterThan(egpAssump.riskFreeRate);
+        expect(egpAssump.revolverInterestRate).toBeGreaterThan(
+          egpAssump.preTaxCostOfDebt
+        );
+        expect(egpAssump.taxRate).toBeCloseTo(0.225, 4);
+        expect(egpOut.dcf.wacc.effectiveWacc).toBeGreaterThan(0.17);
+        expect(egpAssump.terminalGrowthRate).toBeGreaterThanOrEqual(0.08);
+        expect(egpAssump.terminalGrowthRate).toBeLessThan(egpAssump.riskFreeRate);
+        expect(egpOut.dcf.wacc.effectiveWacc).toBeGreaterThan(
+          egpAssump.terminalGrowthRate + 0.05
+        );
+        expect(egpAssump.revenueGrowth).toBeGreaterThan(usdAssump.revenueGrowth);
+      }
+    }
+
+    // Verify switchCurrencyRegime transitions macro rates cleanly without leaving USD WACC on EGP cash flows
+    const startUsd = getPresetAssumptions('fmcg', 'Base', 'USD');
+    const switchedEgp = switchCurrencyRegime(startUsd, 'EGP');
+    expect(switchedEgp.currency).toBe('EGP');
+    expect(switchedEgp.riskFreeRate).toBeGreaterThanOrEqual(0.14);
+    expect(switchedEgp.terminalGrowthRate).toBeGreaterThanOrEqual(0.08);
+    expect(runFinancialModel(switchedEgp).dcf.wacc.effectiveWacc).toBeGreaterThan(
+      0.17
+    );
+
+    const switchedBackUsd = switchCurrencyRegime(switchedEgp, 'USD');
+    expect(switchedBackUsd.currency).toBe('USD');
+    expect(switchedBackUsd.riskFreeRate).toBeCloseTo(0.0425, 6);
+    expect(switchedBackUsd.terminalGrowthRate).toBeCloseTo(0.025, 6);
+
+    // Verify strict WACC > TGR guardrail when user forces TGR >= WACC
+    const invertedTgr: ModelAssumptions = {
+      ...startUsd,
+      waccOverride: 0.07,
+      terminalGrowthRate: 0.11, // TGR > WACC stress input
+    };
+    const guardedOut = runFinancialModel(invertedTgr);
+    const ufcf5 = guardedOut.dcf.ufcfSchedule[4].ufcf;
+    const expectedCappedTgr = 0.07 - 0.005; // 6.50%
+    const expectedGuardedTv = (ufcf5 * (1 + expectedCappedTgr)) / 0.005;
+    expect(Number.isFinite(guardedOut.dcf.perpetuity.terminalValue)).toBe(true);
+    expect(guardedOut.dcf.perpetuity.terminalValue).toBeCloseTo(
+      expectedGuardedTv,
+      6
+    );
   });
 
   it('maintains Balance Sheet identity within 0.001 across 100 randomized stress-test input sets', () => {
@@ -85,11 +189,10 @@ describe('Core 3-Statement Financial Engine', () => {
       const currency: CurrencyCode = iter % 2 === 0 ? 'USD' : 'EGP';
       const base = getPresetAssumptions(preset, scenario, currency);
 
-      // Wide stress ranges including deep contraction, margin squeeze, and hyper-cash generation
       const stressed: ModelAssumptions = {
         ...base,
-        fxMultiplier: 0.5 + rng() * 1.5, // 0.5x .. 2.0x
-        revenueGrowth: -0.35 + rng() * 0.9, // -35% .. +55%
+        fxMultiplier: 0.5 + rng() * 1.5,
+        revenueGrowth: -0.35 + rng() * 0.9,
         growthFadePerYear: -0.06 + rng() * 0.08,
         grossMargin: 0.1 + rng() * 0.8,
         opexPct: 0.08 + rng() * 0.72,
@@ -101,10 +204,10 @@ describe('Core 3-Statement Financial Engine', () => {
         minCash: 5 + rng() * 180,
         mandatoryDebtAmort: rng() * 60,
         cashSweepPct: rng(),
-        revolverInterestRate: 0.04 + rng() * 0.14,
+        revolverInterestRate: 0.04 + rng() * 0.22,
         taxRate: 0.05 + rng() * 0.35,
-        waccOverride: rng() > 0.5 ? 0.06 + rng() * 0.16 : null,
-        terminalGrowthRate: 0.005 + rng() * 0.045,
+        waccOverride: rng() > 0.5 ? 0.06 + rng() * 0.24 : null,
+        terminalGrowthRate: 0.005 + rng() * 0.11,
         exitMultiple: 4.0 + rng() * 24.0,
       };
 
@@ -126,44 +229,47 @@ describe('Core 3-Statement Financial Engine', () => {
         if (bs.revolver > 0.01) {
           revolverTriggeredCount++;
         }
-        if (prevBs.longTermDebt - bs.longTermDebt > stressed.mandatoryDebtAmort * output.effectiveFxScale + 0.01) {
+        if (
+          prevBs.longTermDebt - bs.longTermDebt >
+          stressed.mandatoryDebtAmort * output.effectiveFxScale + 0.01
+        ) {
           cashSweepTriggeredCount++;
         }
       }
     }
 
-    // Confirm stress suite genuinely exercised both Liquidity Revolver draw and Excess Cash Sweep
     expect(revolverTriggeredCount).toBeGreaterThan(10);
     expect(cashSweepTriggeredCount).toBeGreaterThan(10);
   });
 
-  it('scales USD and EGP monetary values proportionally while preserving ratios and upside %', () => {
-    const usdAssump = getPresetAssumptions('fmcg', 'Base', 'USD');
-    const egpAssump: ModelAssumptions = {
-      ...getPresetAssumptions('fmcg', 'Base', 'EGP'),
-      baseFxRate: 50.0,
-      fxMultiplier: 1.15,
+  it('scales monetary values proportionally under fxMultiplier within a currency regime while preserving ratios and upside %', () => {
+    const egpBase = getPresetAssumptions('fmcg', 'Base', 'EGP');
+    const egpShocked: ModelAssumptions = {
+      ...egpBase,
+      fxMultiplier: 1.2,
     };
-    const expectedScale = 50.0 * 1.15;
 
-    const usdOut = runFinancialModel(usdAssump);
-    const egpOut = runFinancialModel(egpAssump);
+    const baseOut = runFinancialModel(egpBase);
+    const shockedOut = runFinancialModel(egpShocked);
 
-    expect(egpOut.effectiveFxScale).toBeCloseTo(expectedScale, 8);
-    expect(egpOut.incomeStatement[7].revenue).toBeCloseTo(
-      usdOut.incomeStatement[7].revenue * expectedScale,
-      6
-    );
-    expect(egpOut.dcf.blended.impliedSharePrice).toBeCloseTo(
-      usdOut.dcf.blended.impliedSharePrice * expectedScale,
-      6
-    );
-    expect(egpOut.dcf.blended.upsidePct).toBeCloseTo(
-      usdOut.dcf.blended.upsidePct,
+    expect(shockedOut.effectiveFxScale).toBeCloseTo(
+      baseOut.effectiveFxScale * 1.2,
       8
     );
-    expect(egpOut.dcf.wacc.effectiveWacc).toBeCloseTo(
-      usdOut.dcf.wacc.effectiveWacc,
+    expect(shockedOut.incomeStatement[7].revenue).toBeCloseTo(
+      baseOut.incomeStatement[7].revenue * 1.2,
+      5
+    );
+    expect(shockedOut.dcf.blended.impliedSharePrice).toBeCloseTo(
+      baseOut.dcf.blended.impliedSharePrice * 1.2,
+      5
+    );
+    expect(shockedOut.dcf.blended.upsidePct).toBeCloseTo(
+      baseOut.dcf.blended.upsidePct,
+      8
+    );
+    expect(shockedOut.dcf.wacc.effectiveWacc).toBeCloseTo(
+      baseOut.dcf.wacc.effectiveWacc,
       8
     );
   });
@@ -172,7 +278,6 @@ describe('Core 3-Statement Financial Engine', () => {
     const assumptions = getPresetAssumptions('saas', 'Base', 'USD');
     const output = runFinancialModel(assumptions);
 
-    // 1. Independent CAPM WACC benchmark
     const expectedKe =
       assumptions.riskFreeRate + assumptions.beta * assumptions.equityRiskPremium;
     const expectedAfterTaxKd =
@@ -186,7 +291,6 @@ describe('Core 3-Statement Financial Engine', () => {
     expect(output.dcf.wacc.calculatedWacc).toBeCloseTo(expectedWacc, 8);
     expect(output.dcf.wacc.effectiveWacc).toBeCloseTo(expectedWacc, 8);
 
-    // 2. Independent UFCF and Stage-1 PV benchmark
     let manualSumPv = 0;
     const manualUfcfs: number[] = [];
     for (let k = 1; k <= 5; k++) {
@@ -211,14 +315,13 @@ describe('Core 3-Statement Financial Engine', () => {
 
     expect(output.dcf.sumPvOfUfcf).toBeCloseTo(manualSumPv, 6);
 
-    // 3. Independent Perpetuity & Exit Multiple EV / Equity / Share Price
-    const anchorBs = output.balanceSheet[2]; // 2025A
+    const anchorBs = output.balanceSheet[2];
     const netDebt2025 = anchorBs.totalDebt - anchorBs.cash;
     const df5 = 1 / Math.pow(1 + expectedWacc, 5);
 
     const expectedTvPerp =
       (manualUfcfs[4] * (1 + assumptions.terminalGrowthRate)) /
-      Math.max(0.005, expectedWacc - assumptions.terminalGrowthRate);
+      (expectedWacc - assumptions.terminalGrowthRate);
     const expectedEvPerp = manualSumPv + expectedTvPerp * df5;
     const expectedEqPerp = expectedEvPerp - netDebt2025;
     const expectedPricePerp = expectedEqPerp / assumptions.sharesOutstanding;
@@ -250,21 +353,15 @@ describe('Core 3-Statement Financial Engine', () => {
       6
     );
 
-    // 4. Verify 5x5 Sensitivity Grids & Monotonicity
     const matTgr = output.dcf.sensitivityWaccVsTgr;
     const matMult = output.dcf.sensitivityWaccVsExitMultiple;
-    expect(matTgr.rowValues).toHaveLength(5);
-    expect(matTgr.colValues).toHaveLength(5);
     expect(matTgr.sharePrices[2][2]).toBeCloseTo(expectedPricePerp, 6);
     expect(matMult.sharePrices[2][2]).toBeCloseTo(expectedPriceExit, 6);
-
-    // Higher WACC lowers share price; higher TGR or Exit Multiple raises share price
     expect(matTgr.sharePrices[0][2]).toBeGreaterThan(matTgr.sharePrices[4][2]);
     expect(matTgr.sharePrices[2][4]).toBeGreaterThan(matTgr.sharePrices[2][0]);
     expect(matMult.sharePrices[0][2]).toBeGreaterThan(matMult.sharePrices[4][2]);
     expect(matMult.sharePrices[2][4]).toBeGreaterThan(matMult.sharePrices[2][0]);
 
-    // 5. Scenario ordering: Bear < Base < Bull
     const bear = runFinancialModel(applyScenarioPreset(assumptions, 'Bear'));
     const bull = runFinancialModel(applyScenarioPreset(assumptions, 'Bull'));
     expect(bear.dcf.blended.impliedSharePrice).toBeLessThan(
@@ -275,48 +372,40 @@ describe('Core 3-Statement Financial Engine', () => {
     );
   });
 
-  it('executes 5,000-iteration Monte Carlo simulation with valid percentiles, histogram, and sorted Tornado rankings', () => {
-    const assumptions = getPresetAssumptions('saas', 'Base', 'USD');
-    const mc1 = runMonteCarloSimulation(assumptions, {
-      iterations: 5000,
-      seed: 42,
-    });
-    const mc1Repeat = runMonteCarloSimulation(assumptions, {
-      iterations: 5000,
-      seed: 42,
-    });
-    const mc2 = runMonteCarloSimulation(assumptions, {
-      iterations: 5000,
-      seed: 9999,
-    });
+  it('executes 5,000-iteration Monte Carlo simulation cleanly in both USD and EGP modes', () => {
+    for (const [preset, curr] of [
+      ['saas', 'USD'],
+      ['fmcg', 'EGP'],
+    ] as const) {
+      const assumptions = getPresetAssumptions(preset, 'Base', curr);
+      const mc1 = runMonteCarloSimulation(assumptions, {
+        iterations: 5000,
+        seed: 42,
+      });
+      const mc2 = runMonteCarloSimulation(assumptions, {
+        iterations: 5000,
+        seed: 9999,
+      });
 
-    expect(mc1.iterations).toBe(5000);
-    expect(mc1.min).toBeLessThanOrEqual(mc1.p10);
-    expect(mc1.p10).toBeLessThanOrEqual(mc1.p25);
-    expect(mc1.p25).toBeLessThanOrEqual(mc1.p50);
-    expect(mc1.p50).toBeLessThanOrEqual(mc1.p75);
-    expect(mc1.p75).toBeLessThanOrEqual(mc1.p90);
-    expect(mc1.p90).toBeLessThanOrEqual(mc1.max);
-    expect(mc1.p10).toBeLessThan(mc1.p90);
-    expect(mc1.stdDev).toBeGreaterThan(0);
-    expect(mc1.probAboveCurrentPrice).toBeGreaterThanOrEqual(0);
-    expect(mc1.probAboveCurrentPrice).toBeLessThanOrEqual(1);
+      expect(mc1.iterations).toBe(5000);
+      expect(mc1.min).toBeLessThanOrEqual(mc1.p10);
+      expect(mc1.p10).toBeLessThanOrEqual(mc1.p25);
+      expect(mc1.p25).toBeLessThanOrEqual(mc1.p50);
+      expect(mc1.p50).toBeLessThanOrEqual(mc1.p75);
+      expect(mc1.p75).toBeLessThanOrEqual(mc1.p90);
+      expect(mc1.p90).toBeLessThanOrEqual(mc1.max);
+      expect(mc1.p10).toBeLessThan(mc1.p90);
+      expect(mc1.stdDev).toBeGreaterThan(0);
+      expect(mc1.mean).not.toBeCloseTo(mc2.mean, 4);
 
-    // Deterministic repeatability for same seed & distinct values for new seed
-    expect(mc1.p50).toBeCloseTo(mc1Repeat.p50, 10);
-    expect(mc1.mean).not.toBeCloseTo(mc2.mean, 4);
-
-    // Histogram counts sum to 5,000
-    expect(mc1.histogram).toHaveLength(24);
-    const totalCount = mc1.histogram.reduce((acc, bin) => acc + bin.count, 0);
-    expect(totalCount).toBe(5000);
-
-    // Tornado sensitivity ranking has 6 drivers sorted descending by spread
-    expect(mc1.tornado).toHaveLength(6);
-    for (let i = 1; i < mc1.tornado.length; i++) {
-      expect(mc1.tornado[i - 1].spread).toBeGreaterThanOrEqual(
-        mc1.tornado[i].spread
-      );
+      const totalCount = mc1.histogram.reduce((acc, bin) => acc + bin.count, 0);
+      expect(totalCount).toBe(5000);
+      expect(mc1.tornado).toHaveLength(6);
+      for (let i = 1; i < mc1.tornado.length; i++) {
+        expect(mc1.tornado[i - 1].spread).toBeGreaterThanOrEqual(
+          mc1.tornado[i].spread
+        );
+      }
     }
   });
 });

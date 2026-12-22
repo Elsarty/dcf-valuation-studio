@@ -60,6 +60,67 @@ interface ScenarioDriverOverrides {
   exitMultiple: number;
 }
 
+interface CurrencyMacroRates {
+  riskFreeRate: number;
+  equityRiskPremium: number;
+  preTaxCostOfDebt: number;
+  revolverInterestRate: number;
+  taxRate: number;
+}
+
+const CURRENCY_MACRO_BY_PRESET: Record<
+  CurrencyCode,
+  Record<PresetId, CurrencyMacroRates>
+> = {
+  USD: {
+    saas: {
+      riskFreeRate: 0.0425, // US 10Y Treasury benchmark
+      equityRiskPremium: 0.055,
+      preTaxCostOfDebt: 0.065,
+      revolverInterestRate: 0.075,
+      taxRate: 0.21,
+    },
+    fmcg: {
+      riskFreeRate: 0.0425,
+      equityRiskPremium: 0.055,
+      preTaxCostOfDebt: 0.068,
+      revolverInterestRate: 0.08,
+      taxRate: 0.225,
+    },
+    custom: {
+      riskFreeRate: 0.0425,
+      equityRiskPremium: 0.055,
+      preTaxCostOfDebt: 0.065,
+      revolverInterestRate: 0.075,
+      taxRate: 0.21,
+    },
+  },
+  EGP: {
+    // Institutional Egyptian Nominal Regime (CBE / 10Y Local Sovereign Curve & Corporate Credit Spreads)
+    saas: {
+      riskFreeRate: 0.155, // 15.50% long-duration EGP sovereign benchmark yield
+      equityRiskPremium: 0.06, // 6.00% local equity risk premium
+      preTaxCostOfDebt: 0.1825, // 18.25% EGP corporate borrowing cost
+      revolverInterestRate: 0.195, // 19.50% EGP working-capital revolver/overdraft rate
+      taxRate: 0.225, // 22.50% Egyptian statutory corporate income tax rate
+    },
+    fmcg: {
+      riskFreeRate: 0.155,
+      equityRiskPremium: 0.06,
+      preTaxCostOfDebt: 0.18, // 18.00% prime industrial/staples EGP debt cost
+      revolverInterestRate: 0.1925, // 19.25% EGP revolver rate
+      taxRate: 0.225,
+    },
+    custom: {
+      riskFreeRate: 0.155,
+      equityRiskPremium: 0.06,
+      preTaxCostOfDebt: 0.1825,
+      revolverInterestRate: 0.195,
+      taxRate: 0.225,
+    },
+  },
+};
+
 const SAAS_HISTORICAL: [HistoricalYearInput, HistoricalYearInput, HistoricalYearInput] = [
   {
     year: '2023A',
@@ -258,101 +319,205 @@ const CUSTOM_HISTORICAL: [HistoricalYearInput, HistoricalYearInput, HistoricalYe
   },
 ];
 
-const SCENARIO_DRIVERS: Record<PresetId, Record<ScenarioId, ScenarioDriverOverrides>> = {
-  saas: {
-    Base: {
-      revenueGrowth: 0.24,
-      growthFadePerYear: -0.025,
-      grossMargin: 0.77,
-      opexPct: 0.48,
-      capexPct: 0.045,
-      beta: 1.25,
-      terminalGrowthRate: 0.035,
-      exitMultiple: 18.0,
+const SCENARIO_DRIVERS_BY_CURRENCY: Record<
+  CurrencyCode,
+  Record<PresetId, Record<ScenarioId, ScenarioDriverOverrides>>
+> = {
+  USD: {
+    saas: {
+      Base: {
+        revenueGrowth: 0.24,
+        growthFadePerYear: -0.025,
+        grossMargin: 0.77,
+        opexPct: 0.48,
+        capexPct: 0.045,
+        beta: 1.25,
+        terminalGrowthRate: 0.035,
+        exitMultiple: 18.0,
+      },
+      Bull: {
+        revenueGrowth: 0.29,
+        growthFadePerYear: -0.02,
+        grossMargin: 0.795,
+        opexPct: 0.45,
+        capexPct: 0.04,
+        beta: 1.15,
+        terminalGrowthRate: 0.04,
+        exitMultiple: 21.0,
+      },
+      Bear: {
+        revenueGrowth: 0.17,
+        growthFadePerYear: -0.03,
+        grossMargin: 0.74,
+        opexPct: 0.52,
+        capexPct: 0.055,
+        beta: 1.38,
+        terminalGrowthRate: 0.0275,
+        exitMultiple: 14.5,
+      },
     },
-    Bull: {
-      revenueGrowth: 0.29,
-      growthFadePerYear: -0.02,
-      grossMargin: 0.795,
-      opexPct: 0.45,
-      capexPct: 0.04,
-      beta: 1.15,
-      terminalGrowthRate: 0.04,
-      exitMultiple: 21.0,
+    fmcg: {
+      Base: {
+        revenueGrowth: 0.08,
+        growthFadePerYear: -0.005,
+        grossMargin: 0.395,
+        opexPct: 0.195,
+        capexPct: 0.048,
+        beta: 0.85,
+        terminalGrowthRate: 0.025,
+        exitMultiple: 10.5,
+      },
+      Bull: {
+        revenueGrowth: 0.11,
+        growthFadePerYear: -0.004,
+        grossMargin: 0.42,
+        opexPct: 0.18,
+        capexPct: 0.045,
+        beta: 0.78,
+        terminalGrowthRate: 0.03,
+        exitMultiple: 12.0,
+      },
+      Bear: {
+        revenueGrowth: 0.045,
+        growthFadePerYear: -0.006,
+        grossMargin: 0.365,
+        opexPct: 0.215,
+        capexPct: 0.055,
+        beta: 0.95,
+        terminalGrowthRate: 0.02,
+        exitMultiple: 8.5,
+      },
     },
-    Bear: {
-      revenueGrowth: 0.17,
-      growthFadePerYear: -0.03,
-      grossMargin: 0.74,
-      opexPct: 0.52,
-      capexPct: 0.055,
-      beta: 1.38,
-      terminalGrowthRate: 0.0275,
-      exitMultiple: 14.5,
+    custom: {
+      Base: {
+        revenueGrowth: 0.12,
+        growthFadePerYear: -0.01,
+        grossMargin: 0.57,
+        opexPct: 0.29,
+        capexPct: 0.048,
+        beta: 1.05,
+        terminalGrowthRate: 0.03,
+        exitMultiple: 13.5,
+      },
+      Bull: {
+        revenueGrowth: 0.165,
+        growthFadePerYear: -0.008,
+        grossMargin: 0.6,
+        opexPct: 0.27,
+        capexPct: 0.045,
+        beta: 0.98,
+        terminalGrowthRate: 0.035,
+        exitMultiple: 15.5,
+      },
+      Bear: {
+        revenueGrowth: 0.07,
+        growthFadePerYear: -0.012,
+        grossMargin: 0.535,
+        opexPct: 0.315,
+        capexPct: 0.055,
+        beta: 1.18,
+        terminalGrowthRate: 0.0225,
+        exitMultiple: 11.0,
+      },
     },
   },
-  fmcg: {
-    Base: {
-      revenueGrowth: 0.08,
-      growthFadePerYear: -0.005,
-      grossMargin: 0.395,
-      opexPct: 0.195,
-      capexPct: 0.048,
-      beta: 0.85,
-      terminalGrowthRate: 0.025,
-      exitMultiple: 10.5,
+  EGP: {
+    // Nominal EGP drivers incorporating Egyptian inflation pass-through & CBE steady-state nominal TGR
+    saas: {
+      Base: {
+        revenueGrowth: 0.37,
+        growthFadePerYear: -0.03,
+        grossMargin: 0.77,
+        opexPct: 0.48,
+        capexPct: 0.045,
+        beta: 1.25,
+        terminalGrowthRate: 0.11, // 11.00% nominal EGP TGR vs ~22.11% nominal EGP WACC
+        exitMultiple: 14.5,
+      },
+      Bull: {
+        revenueGrowth: 0.425,
+        growthFadePerYear: -0.025,
+        grossMargin: 0.795,
+        opexPct: 0.45,
+        capexPct: 0.04,
+        beta: 1.15,
+        terminalGrowthRate: 0.1175,
+        exitMultiple: 17.0,
+      },
+      Bear: {
+        revenueGrowth: 0.29,
+        growthFadePerYear: -0.035,
+        grossMargin: 0.74,
+        opexPct: 0.52,
+        capexPct: 0.055,
+        beta: 1.38,
+        terminalGrowthRate: 0.095,
+        exitMultiple: 11.5,
+      },
     },
-    Bull: {
-      revenueGrowth: 0.11,
-      growthFadePerYear: -0.004,
-      grossMargin: 0.42,
-      opexPct: 0.18,
-      capexPct: 0.045,
-      beta: 0.78,
-      terminalGrowthRate: 0.03,
-      exitMultiple: 12.0,
+    fmcg: {
+      Base: {
+        revenueGrowth: 0.2,
+        growthFadePerYear: -0.01,
+        grossMargin: 0.395,
+        opexPct: 0.195,
+        capexPct: 0.048,
+        beta: 0.85,
+        terminalGrowthRate: 0.1, // 10.00% nominal EGP TGR vs ~18.94% nominal EGP WACC
+        exitMultiple: 9.0,
+      },
+      Bull: {
+        revenueGrowth: 0.235,
+        growthFadePerYear: -0.008,
+        grossMargin: 0.42,
+        opexPct: 0.18,
+        capexPct: 0.045,
+        beta: 0.78,
+        terminalGrowthRate: 0.1075,
+        exitMultiple: 10.5,
+      },
+      Bear: {
+        revenueGrowth: 0.155,
+        growthFadePerYear: -0.012,
+        grossMargin: 0.365,
+        opexPct: 0.215,
+        capexPct: 0.055,
+        beta: 0.95,
+        terminalGrowthRate: 0.0875,
+        exitMultiple: 7.5,
+      },
     },
-    Bear: {
-      revenueGrowth: 0.045,
-      growthFadePerYear: -0.006,
-      grossMargin: 0.365,
-      opexPct: 0.215,
-      capexPct: 0.055,
-      beta: 0.95,
-      terminalGrowthRate: 0.02,
-      exitMultiple: 8.5,
-    },
-  },
-  custom: {
-    Base: {
-      revenueGrowth: 0.12,
-      growthFadePerYear: -0.01,
-      grossMargin: 0.57,
-      opexPct: 0.29,
-      capexPct: 0.048,
-      beta: 1.05,
-      terminalGrowthRate: 0.03,
-      exitMultiple: 13.5,
-    },
-    Bull: {
-      revenueGrowth: 0.165,
-      growthFadePerYear: -0.008,
-      grossMargin: 0.6,
-      opexPct: 0.27,
-      capexPct: 0.045,
-      beta: 0.98,
-      terminalGrowthRate: 0.035,
-      exitMultiple: 15.5,
-    },
-    Bear: {
-      revenueGrowth: 0.07,
-      growthFadePerYear: -0.012,
-      grossMargin: 0.535,
-      opexPct: 0.315,
-      capexPct: 0.055,
-      beta: 1.18,
-      terminalGrowthRate: 0.0225,
-      exitMultiple: 11.0,
+    custom: {
+      Base: {
+        revenueGrowth: 0.245,
+        growthFadePerYear: -0.015,
+        grossMargin: 0.57,
+        opexPct: 0.29,
+        capexPct: 0.048,
+        beta: 1.05,
+        terminalGrowthRate: 0.105, // 10.50% nominal EGP TGR vs ~20.42% nominal EGP WACC
+        exitMultiple: 11.5,
+      },
+      Bull: {
+        revenueGrowth: 0.295,
+        growthFadePerYear: -0.012,
+        grossMargin: 0.6,
+        opexPct: 0.27,
+        capexPct: 0.045,
+        beta: 0.98,
+        terminalGrowthRate: 0.1125,
+        exitMultiple: 13.5,
+      },
+      Bear: {
+        revenueGrowth: 0.185,
+        growthFadePerYear: -0.018,
+        grossMargin: 0.535,
+        opexPct: 0.315,
+        capexPct: 0.055,
+        beta: 1.18,
+        terminalGrowthRate: 0.0925,
+        exitMultiple: 9.5,
+      },
     },
   },
 };
@@ -368,7 +533,8 @@ export function getPresetAssumptions(
   scenario: ScenarioId = 'Base',
   currency: CurrencyCode = 'USD'
 ): ModelAssumptions {
-  const drivers = SCENARIO_DRIVERS[presetId][scenario];
+  const drivers = SCENARIO_DRIVERS_BY_CURRENCY[currency][presetId][scenario];
+  const macro = CURRENCY_MACRO_BY_PRESET[currency][presetId];
 
   if (presetId === 'saas') {
     return {
@@ -394,12 +560,12 @@ export function getPresetAssumptions(
       minCash: 50.0,
       mandatoryDebtAmort: 5.0,
       cashSweepPct: 0.25,
-      revolverInterestRate: 0.075,
-      taxRate: 0.21,
-      riskFreeRate: 0.0425,
-      equityRiskPremium: 0.055,
+      revolverInterestRate: macro.revolverInterestRate,
+      taxRate: macro.taxRate,
+      riskFreeRate: macro.riskFreeRate,
+      equityRiskPremium: macro.equityRiskPremium,
       beta: drivers.beta,
-      preTaxCostOfDebt: 0.065,
+      preTaxCostOfDebt: macro.preTaxCostOfDebt,
       targetDebtWeight: 0.1,
       waccOverride: null,
       terminalGrowthRate: drivers.terminalGrowthRate,
@@ -434,12 +600,12 @@ export function getPresetAssumptions(
       minCash: 60.0,
       mandatoryDebtAmort: 20.0,
       cashSweepPct: 0.5,
-      revolverInterestRate: 0.08,
-      taxRate: 0.225,
-      riskFreeRate: 0.0425,
-      equityRiskPremium: 0.055,
+      revolverInterestRate: macro.revolverInterestRate,
+      taxRate: macro.taxRate,
+      riskFreeRate: macro.riskFreeRate,
+      equityRiskPremium: macro.equityRiskPremium,
       beta: drivers.beta,
-      preTaxCostOfDebt: 0.068,
+      preTaxCostOfDebt: macro.preTaxCostOfDebt,
       targetDebtWeight: 0.25,
       waccOverride: null,
       terminalGrowthRate: drivers.terminalGrowthRate,
@@ -473,12 +639,12 @@ export function getPresetAssumptions(
     minCash: 50.0,
     mandatoryDebtAmort: 10.0,
     cashSweepPct: 0.35,
-    revolverInterestRate: 0.075,
-    taxRate: 0.21,
-    riskFreeRate: 0.0425,
-    equityRiskPremium: 0.055,
+    revolverInterestRate: macro.revolverInterestRate,
+    taxRate: macro.taxRate,
+    riskFreeRate: macro.riskFreeRate,
+    equityRiskPremium: macro.equityRiskPremium,
     beta: drivers.beta,
-    preTaxCostOfDebt: 0.065,
+    preTaxCostOfDebt: macro.preTaxCostOfDebt,
     targetDebtWeight: 0.18,
     waccOverride: null,
     terminalGrowthRate: drivers.terminalGrowthRate,
@@ -493,8 +659,9 @@ export function applyScenarioPreset(
   currentAssumptions: ModelAssumptions,
   scenario: ScenarioId
 ): ModelAssumptions {
-  const presetId = currentAssumptions.presetId;
-  const drivers = SCENARIO_DRIVERS[presetId][scenario];
+  const { presetId, currency } = currentAssumptions;
+  const drivers = SCENARIO_DRIVERS_BY_CURRENCY[currency][presetId][scenario];
+  const macro = CURRENCY_MACRO_BY_PRESET[currency][presetId];
 
   return {
     ...currentAssumptions,
@@ -505,8 +672,47 @@ export function applyScenarioPreset(
     opexPct: drivers.opexPct,
     capexPct: drivers.capexPct,
     beta: drivers.beta,
+    riskFreeRate: macro.riskFreeRate,
+    equityRiskPremium: macro.equityRiskPremium,
+    preTaxCostOfDebt: macro.preTaxCostOfDebt,
+    revolverInterestRate: macro.revolverInterestRate,
+    taxRate: macro.taxRate,
     terminalGrowthRate: drivers.terminalGrowthRate,
     exitMultiple: drivers.exitMultiple,
+    waccOverride: null,
+    historical: cloneHistorical(currentAssumptions.historical),
+  };
+}
+
+/**
+ * Transitions the model cleanly between USD and EGP nominal currency regimes
+ * so nominal EGP cash flows are always discounted with nominal Egyptian WACC/TGR/debt rates
+ * and USD cash flows are always discounted with nominal US WACC/TGR/debt rates.
+ */
+export function switchCurrencyRegime(
+  currentAssumptions: ModelAssumptions,
+  targetCurrency: CurrencyCode
+): ModelAssumptions {
+  if (currentAssumptions.currency === targetCurrency) {
+    return currentAssumptions;
+  }
+  const { presetId, scenario } = currentAssumptions;
+  const targetDrivers =
+    SCENARIO_DRIVERS_BY_CURRENCY[targetCurrency][presetId][scenario];
+  const targetMacro = CURRENCY_MACRO_BY_PRESET[targetCurrency][presetId];
+
+  return {
+    ...currentAssumptions,
+    currency: targetCurrency,
+    revenueGrowth: targetDrivers.revenueGrowth,
+    growthFadePerYear: targetDrivers.growthFadePerYear,
+    riskFreeRate: targetMacro.riskFreeRate,
+    equityRiskPremium: targetMacro.equityRiskPremium,
+    preTaxCostOfDebt: targetMacro.preTaxCostOfDebt,
+    revolverInterestRate: targetMacro.revolverInterestRate,
+    taxRate: targetMacro.taxRate,
+    terminalGrowthRate: targetDrivers.terminalGrowthRate,
+    exitMultiple: targetDrivers.exitMultiple,
     waccOverride: null,
     historical: cloneHistorical(currentAssumptions.historical),
   };

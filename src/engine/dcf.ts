@@ -104,10 +104,14 @@ export function computeCoreValuation(
   const currentSharePrice = assumptions.currentSharePrice * scale;
   const discountFactor5 = 1 / Math.pow(1 + effectiveWacc, 5);
 
-  // Method 1: Gordon Growth Perpetuity
+  // Method 1: Gordon Growth Perpetuity (strict WACC > TGR guardrail: min 50 bps spread)
   const ufcf5 = ufcfSchedule[4].ufcf;
-  const perpSpread = Math.max(0.005, effectiveWacc - assumptions.terminalGrowthRate);
-  const tvPerp = (ufcf5 * (1 + assumptions.terminalGrowthRate)) / perpSpread;
+  const effectiveTgr = Math.min(
+    assumptions.terminalGrowthRate,
+    effectiveWacc - 0.005
+  );
+  const perpSpread = effectiveWacc - effectiveTgr;
+  const tvPerp = (ufcf5 * (1 + effectiveTgr)) / perpSpread;
   const pvTvPerp = tvPerp * discountFactor5;
   const evPerp = sumPvOfUfcf + pvTvPerp;
   const eqPerp = evPerp - netDebt;
@@ -232,8 +236,9 @@ export function computeDCF(
 
     for (let c = 0; c < 5; c++) {
       const colTgr = tgrValues[c];
-      const spread = Math.max(0.005, rowWacc - colTgr);
-      const tv = (ufcf5 * (1 + colTgr)) / spread;
+      const cellEffectiveTgr = Math.min(colTgr, rowWacc - 0.005);
+      const spread = rowWacc - cellEffectiveTgr;
+      const tv = (ufcf5 * (1 + cellEffectiveTgr)) / spread;
       const ev = stage1Pv + tv * df5;
       const price = (ev - netDebt) / shares;
       rowTgrEvs.push(ev);

@@ -192,11 +192,11 @@ export const AssumptionsSidebar: React.FC<AssumptionsSidebarProps> = ({
                 : 'default'
             }
             min={-10}
-            max={45}
+            max={50}
             step={0.5}
             value={Number((assumptions.revenueGrowth * 100).toFixed(2))}
             minLabel="-10.0%"
-            maxLabel="+45.0%"
+            maxLabel="+50.0%"
             subNote={
               <span className="font-mono tabular-nums text-[10px] text-slate-400">
                 2030E Fade Target: {formatSignedPct(year5Growth, 1)} ({formatSignedPct(assumptions.growthFadePerYear, 1)}/yr)
@@ -266,11 +266,11 @@ export const AssumptionsSidebar: React.FC<AssumptionsSidebarProps> = ({
             badgeText={formatPct(effectiveWacc, 2)}
             badgeTone={isManualWacc ? 'warning' : 'default'}
             min={5}
-            max={25}
+            max={35}
             step={0.25}
             value={Number((effectiveWacc * 100).toFixed(2))}
             minLabel="5.00%"
-            maxLabel="25.00%"
+            maxLabel="35.00%"
             headerAction={
               isManualWacc ? (
                 <button
@@ -294,7 +294,7 @@ export const AssumptionsSidebar: React.FC<AssumptionsSidebarProps> = ({
                 </span>
               ) : (
                 <span className="font-mono tabular-nums text-[10px] text-slate-400">
-                  Derived via CAPM Ke &amp; After-Tax Kd
+                  Derived via CAPM Ke &amp; After-Tax Kd ({assumptions.currency})
                 </span>
               )
             }
@@ -307,11 +307,11 @@ export const AssumptionsSidebar: React.FC<AssumptionsSidebarProps> = ({
             label="Terminal Growth Rate"
             badgeText={formatPct(assumptions.terminalGrowthRate, 2)}
             min={0.5}
-            max={7.0}
+            max={14.0}
             step={0.25}
             value={Number((assumptions.terminalGrowthRate * 100).toFixed(2))}
             minLabel="0.50%"
-            maxLabel="7.00%"
+            maxLabel="14.00%"
             subNote={
               assumptions.terminalGrowthRate >= effectiveWacc - 0.005 ? (
                 <span className="text-[10px] text-amber-400 font-mono">

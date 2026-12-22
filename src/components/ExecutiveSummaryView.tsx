@@ -528,16 +528,30 @@ export const ExecutiveSummaryView: React.FC<ExecutiveSummaryViewProps> = ({
                   </tr>
                   <tr>
                     <td className="py-2 pr-2 font-sans text-slate-300">
-                      (+) Cash / (-) Debt (2025A)
+                      (+) Cash &amp; Equiv. (2025A)
                     </td>
-                    <td className="py-2 px-2 text-right text-slate-300 whitespace-nowrap">
-                      {formatMoneyMillions(-dcf.perpetuity.netDebt, currency, 1)}
+                    <td className="py-2 px-2 text-right text-emerald-300 whitespace-nowrap">
+                      {formatMoneyMillions(dcf.perpetuity.plusCash, currency, 1)}
                     </td>
-                    <td className="py-2 px-2 text-right text-slate-300 whitespace-nowrap">
-                      {formatMoneyMillions(-dcf.exitMultiple.netDebt, currency, 1)}
+                    <td className="py-2 px-2 text-right text-emerald-300 whitespace-nowrap">
+                      {formatMoneyMillions(dcf.exitMultiple.plusCash, currency, 1)}
                     </td>
-                    <td className="py-2 pl-2 text-right text-slate-300 whitespace-nowrap">
-                      {formatMoneyMillions(-dcf.perpetuity.netDebt, currency, 1)}
+                    <td className="py-2 pl-2 text-right text-emerald-300 whitespace-nowrap">
+                      {formatMoneyMillions(dcf.perpetuity.plusCash, currency, 1)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="py-2 pr-2 font-sans text-slate-300">
+                      (-) Total Debt (2025A)
+                    </td>
+                    <td className="py-2 px-2 text-right text-rose-300 whitespace-nowrap">
+                      {formatMoneyMillions(-dcf.perpetuity.lessTotalDebt, currency, 1)}
+                    </td>
+                    <td className="py-2 px-2 text-right text-rose-300 whitespace-nowrap">
+                      {formatMoneyMillions(-dcf.exitMultiple.lessTotalDebt, currency, 1)}
+                    </td>
+                    <td className="py-2 pl-2 text-right text-rose-300 whitespace-nowrap">
+                      {formatMoneyMillions(-dcf.perpetuity.lessTotalDebt, currency, 1)}
                     </td>
                   </tr>
                   <tr className="font-semibold">

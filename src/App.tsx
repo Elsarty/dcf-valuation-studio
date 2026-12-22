@@ -14,6 +14,7 @@ import {
   runFinancialModel,
   runMonteCarloSimulation,
   ScenarioId,
+  switchCurrencyRegime,
 } from './engine';
 import { TopBar } from './components/TopBar';
 import { AssumptionsSidebar } from './components/AssumptionsSidebar';
@@ -114,10 +115,7 @@ export const App: React.FC = () => {
   };
 
   const handleSelectCurrency = (currency: CurrencyCode) => {
-    setAssumptions((prev) => ({
-      ...prev,
-      currency,
-    }));
+    setAssumptions((prev) => switchCurrencyRegime(prev, currency));
   };
 
   const handleResetDefaults = () => {

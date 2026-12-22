@@ -1406,10 +1406,10 @@ export function buildValuationWorkbook(
     bold: true,
   });
 
-  // Row 32: Terminal Value
+  // Row 32: Terminal Value (strict WACC > TGR guardrail matching dcf.ts)
   setFormulaCell(
     wsDcf.getCell(32, 3),
-    `(G25*(1+'Assumptions'!C48))/MAX(0.005,$C$14-'Assumptions'!C48)`,
+    `(G25*(1+MIN('Assumptions'!C48,$C$14-0.005)))/($C$14-MIN('Assumptions'!C48,$C$14-0.005))`,
     perp.terminalValue,
     { crossSheet: true, numFmt: moneyFmt }
   );
@@ -1579,7 +1579,7 @@ export function buildValuationWorkbook(
       const col = dcfCols[c];
       const isCenter = r === 2 && c === 2;
       const priceResult = model.dcf.sensitivityWaccVsTgr.sharePrices[r][c];
-      const cellFormula = `((NPV($B${rowNum},$C$25:$G$25)+(($G$25*(1+${col}$46))/MAX(0.005,$B${rowNum}-${col}$46))/((1+$B${rowNum})^5))-$C$38)/$C$40`;
+      const cellFormula = `((NPV($B${rowNum},$C$25:$G$25)+(($G$25*(1+MIN(${col}$46,$B${rowNum}-0.005)))/($B${rowNum}-MIN(${col}$46,$B${rowNum}-0.005)))/((1+$B${rowNum})^5))-$C$38)/$C$40`;
       setFormulaCell(wsDcf.getCell(rowNum, colIdx), cellFormula, priceResult, {
         numFmt: shareFmt,
         bold: isCenter,
