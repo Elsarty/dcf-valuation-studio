@@ -366,7 +366,7 @@ export const ThreeStatementView: React.FC<ThreeStatementViewProps> = ({
           <thead>
             <tr className="border-b border-[#1f2937] bg-[#080a0e]">
               <th className="py-2.5 px-4 text-left font-semibold text-slate-300 w-[290px] sticky left-0 bg-[#080a0e] z-10">
-                Line Item ({currency}M)
+                Line Item ({currency} M)
               </th>
               {years.map((yr, idx) => {
                 const isForecast = idx >= 3;
@@ -513,7 +513,7 @@ export const ThreeStatementView: React.FC<ThreeStatementViewProps> = ({
           </div>
 
           <span className="text-xs text-slate-400">
-            Revolver &amp; Excess Cash Sweep dynamically balance Assets = Liabilities + Equity across all 8 periods ({currency}M)
+            Revolver &amp; Excess Cash Sweep dynamically balance Assets = Liabilities + Equity across all 8 periods ({currency} M)
           </span>
         </div>
 

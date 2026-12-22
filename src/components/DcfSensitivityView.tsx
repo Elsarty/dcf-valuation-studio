@@ -457,7 +457,7 @@ export const DcfSensitivityView: React.FC<DcfSensitivityViewProps> = ({
             <thead>
               <tr className="border-b border-[#1f2937] bg-[#080a0e]">
                 <th className="py-2.5 px-4 text-left font-semibold text-slate-300">
-                  UFCF Line Item ({currency}M)
+                  UFCF Line Item ({currency} M)
                 </th>
                 {ufcfSchedule.map((u) => (
                   <th

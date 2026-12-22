@@ -75,6 +75,7 @@ const SliderRow: React.FC<SliderRowProps> = ({
       <input
         id={id}
         type="range"
+        aria-label={label}
         min={min}
         max={max}
         step={step}

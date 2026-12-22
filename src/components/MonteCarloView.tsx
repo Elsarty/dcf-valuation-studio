@@ -129,7 +129,7 @@ export const MonteCarloView: React.FC<MonteCarloViewProps> = ({
 
         <div className="rounded bg-[#0d1117] border border-[#1f2937] p-3.5">
           <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            Simulated Mean ± σ
+            Simulated Mean ± <span className="normal-case">σ</span>
           </div>
           <div className="mt-1.5 font-mono tabular-nums text-xl font-bold text-slate-50">
             {formatSharePriceWithCode(monteCarlo.mean, currency)}

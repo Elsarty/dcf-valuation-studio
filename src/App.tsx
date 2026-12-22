@@ -229,7 +229,7 @@ export const App: React.FC = () => {
             </div>
             <div className="text-emerald-400/90">
               Accounting Identity: Assets − (L + E) ={' '}
-              {Math.abs(model.maxAbsBalanceDiff).toFixed(2)} {model.currency}M [PASS]
+              {Math.abs(model.maxAbsBalanceDiff).toFixed(2)} {model.currency} M [PASS]
             </div>
           </footer>
         </main>

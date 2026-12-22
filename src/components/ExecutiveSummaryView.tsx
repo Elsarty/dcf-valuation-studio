@@ -116,12 +116,12 @@ export const ExecutiveSummaryView: React.FC<ExecutiveSummaryViewProps> = ({
       >
         {/* 1. Implied Share Price (Blended) */}
         <div className="rounded bg-[#0d1117] border border-[#1f2937] p-3.5 flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Implied Share Price
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400 whitespace-nowrap">
+              Implied Price
             </span>
             <span
-              className={`inline-flex items-center gap-0.5 font-mono tabular-nums text-[11px] font-semibold px-1.5 py-0.5 rounded border ${
+              className={`inline-flex items-center gap-0.5 font-mono tabular-nums text-[11px] font-semibold px-1.5 py-0.5 rounded border shrink-0 ${
                 isPositiveUpside
                   ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                   : 'bg-rose-500/10 border-rose-500/30 text-rose-400'
@@ -365,7 +365,7 @@ export const ExecutiveSummaryView: React.FC<ExecutiveSummaryViewProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[#1f2937]">
             <div>
               <h2 className="text-sm font-semibold text-slate-100">
-                8-Year Operating &amp; Cash Flow Trajectory ({currency}M)
+                8-Year Operating &amp; Cash Flow Trajectory ({currency} M)
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
                 Historical actuals (2023A–2025A) to dynamic 5-year forecast (2026E–2030E)
@@ -472,37 +472,37 @@ export const ExecutiveSummaryView: React.FC<ExecutiveSummaryViewProps> = ({
             </div>
 
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full text-xs border-collapse">
+              <table className="w-full min-w-[440px] text-xs border-collapse">
                 <thead>
                   <tr className="border-b border-[#1f2937] text-slate-400">
-                    <th className="py-2 text-left font-medium">Component</th>
-                    <th className="py-2 text-right font-mono">Perpetuity</th>
-                    <th className="py-2 text-right font-mono">Exit Mult.</th>
-                    <th className="py-2 text-right font-mono text-sky-300">Blended</th>
+                    <th className="py-2 pr-2 text-left font-medium">Component</th>
+                    <th className="py-2 px-2 text-right font-mono whitespace-nowrap">Perpetuity</th>
+                    <th className="py-2 px-2 text-right font-mono whitespace-nowrap">Exit Mult.</th>
+                    <th className="py-2 pl-2 text-right font-mono text-sky-300 whitespace-nowrap">Blended</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#1f2937]/60 font-mono tabular-nums">
                   <tr>
-                    <td className="py-2 font-sans text-slate-300">PV of Stage-1 UFCF</td>
-                    <td className="py-2 text-right text-slate-200">
+                    <td className="py-2 pr-2 font-sans text-slate-300">PV of Stage-1 UFCF</td>
+                    <td className="py-2 px-2 text-right text-slate-200 whitespace-nowrap">
                       {formatMoneyMillions(dcf.perpetuity.pvOfStage1Ufcf, currency, 1)}
                     </td>
-                    <td className="py-2 text-right text-slate-200">
+                    <td className="py-2 px-2 text-right text-slate-200 whitespace-nowrap">
                       {formatMoneyMillions(dcf.exitMultiple.pvOfStage1Ufcf, currency, 1)}
                     </td>
-                    <td className="py-2 text-right text-slate-100">
+                    <td className="py-2 pl-2 text-right text-slate-100 whitespace-nowrap">
                       {formatMoneyMillions(dcf.perpetuity.pvOfStage1Ufcf, currency, 1)}
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-2 font-sans text-slate-300">PV of Terminal Value</td>
-                    <td className="py-2 text-right text-slate-200">
+                    <td className="py-2 pr-2 font-sans text-slate-300">PV of Terminal Value</td>
+                    <td className="py-2 px-2 text-right text-slate-200 whitespace-nowrap">
                       {formatMoneyMillions(dcf.perpetuity.pvOfTerminalValue, currency, 1)}
                     </td>
-                    <td className="py-2 text-right text-slate-200">
+                    <td className="py-2 px-2 text-right text-slate-200 whitespace-nowrap">
                       {formatMoneyMillions(dcf.exitMultiple.pvOfTerminalValue, currency, 1)}
                     </td>
-                    <td className="py-2 text-right text-slate-100">
+                    <td className="py-2 pl-2 text-right text-slate-100 whitespace-nowrap">
                       {formatMoneyMillions(
                         0.5 *
                           (dcf.perpetuity.pvOfTerminalValue +
@@ -513,56 +513,56 @@ export const ExecutiveSummaryView: React.FC<ExecutiveSummaryViewProps> = ({
                     </td>
                   </tr>
                   <tr className="bg-[#131922] font-semibold">
-                    <td className="py-2 px-1.5 font-sans text-slate-100">
+                    <td className="py-2 px-2 font-sans text-slate-100">
                       Enterprise Value
                     </td>
-                    <td className="py-2 text-right text-slate-100">
+                    <td className="py-2 px-2 text-right text-slate-100 whitespace-nowrap">
                       {formatMoneyMillions(dcf.perpetuity.enterpriseValue, currency, 1)}
                     </td>
-                    <td className="py-2 text-right text-slate-100">
+                    <td className="py-2 px-2 text-right text-slate-100 whitespace-nowrap">
                       {formatMoneyMillions(dcf.exitMultiple.enterpriseValue, currency, 1)}
                     </td>
-                    <td className="py-2 pr-1.5 text-right text-sky-300">
+                    <td className="py-2 px-2 text-right text-sky-300 whitespace-nowrap">
                       {formatMoneyMillions(dcf.blended.enterpriseValue, currency, 1)}
                     </td>
                   </tr>
                   <tr>
-                    <td className="py-2 font-sans text-slate-300">
+                    <td className="py-2 pr-2 font-sans text-slate-300">
                       (+) Cash / (-) Debt (2025A)
                     </td>
-                    <td className="py-2 text-right text-slate-300">
+                    <td className="py-2 px-2 text-right text-slate-300 whitespace-nowrap">
                       {formatMoneyMillions(-dcf.perpetuity.netDebt, currency, 1)}
                     </td>
-                    <td className="py-2 text-right text-slate-300">
+                    <td className="py-2 px-2 text-right text-slate-300 whitespace-nowrap">
                       {formatMoneyMillions(-dcf.exitMultiple.netDebt, currency, 1)}
                     </td>
-                    <td className="py-2 text-right text-slate-300">
+                    <td className="py-2 pl-2 text-right text-slate-300 whitespace-nowrap">
                       {formatMoneyMillions(-dcf.perpetuity.netDebt, currency, 1)}
                     </td>
                   </tr>
                   <tr className="font-semibold">
-                    <td className="py-2 font-sans text-slate-200">Implied Equity Value</td>
-                    <td className="py-2 text-right text-slate-100">
+                    <td className="py-2 pr-2 font-sans text-slate-200">Implied Equity Value</td>
+                    <td className="py-2 px-2 text-right text-slate-100 whitespace-nowrap">
                       {formatMoneyMillions(dcf.perpetuity.equityValue, currency, 1)}
                     </td>
-                    <td className="py-2 text-right text-slate-100">
+                    <td className="py-2 px-2 text-right text-slate-100 whitespace-nowrap">
                       {formatMoneyMillions(dcf.exitMultiple.equityValue, currency, 1)}
                     </td>
-                    <td className="py-2 text-right text-sky-300">
+                    <td className="py-2 pl-2 text-right text-sky-300 whitespace-nowrap">
                       {formatMoneyMillions(dcf.blended.equityValue, currency, 1)}
                     </td>
                   </tr>
                   <tr className="bg-sky-500/10 font-bold">
-                    <td className="py-2.5 px-1.5 font-sans text-slate-100">
+                    <td className="py-2.5 px-2 font-sans text-slate-100">
                       Implied Share Price
                     </td>
-                    <td className="py-2.5 text-right text-slate-100">
+                    <td className="py-2.5 px-2 text-right text-slate-100 whitespace-nowrap">
                       {formatSharePrice(dcf.perpetuity.impliedSharePrice, currency)}
                     </td>
-                    <td className="py-2.5 text-right text-slate-100">
+                    <td className="py-2.5 px-2 text-right text-slate-100 whitespace-nowrap">
                       {formatSharePrice(dcf.exitMultiple.impliedSharePrice, currency)}
                     </td>
-                    <td className="py-2.5 pr-1.5 text-right text-sky-300">
+                    <td className="py-2.5 px-2 text-right text-sky-300 whitespace-nowrap">
                       {formatSharePrice(dcf.blended.impliedSharePrice, currency)}
                     </td>
                   </tr>
